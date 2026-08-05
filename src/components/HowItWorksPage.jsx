@@ -1,6 +1,23 @@
 import React from 'react';
 
-export default function HowItWorksPage({ onBack, onStartDiagnostic }) {
+export default function HowItWorksPage({ onBack: propOnBack, onStartDiagnostic: propOnStartDiagnostic }) {
+  const BASE_URL = import.meta.env.BASE_URL || '/';
+
+  const onBack = propOnBack || (() => {
+    if (document.referrer && document.referrer.includes(window.location.host)) {
+      window.history.back();
+    } else {
+      window.location.href = BASE_URL;
+    }
+  });
+
+  const onStartDiagnostic = propOnStartDiagnostic || ((category) => {
+    let url = `${BASE_URL}?start=true`;
+    if (category) {
+      url += `&tramite=${category}`;
+    }
+    window.location.href = url;
+  });
   const steps = [
     {
       number: '01',

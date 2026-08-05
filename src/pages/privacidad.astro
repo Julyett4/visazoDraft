@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PrivacyPage from '../components/PrivacyPage.jsx';
+---
+
+<Layout 
+  title="Política de Privacidad | Visazo Pro" 
+  description="Políticas de confidencialidad, protección de datos personales y términos legales de Visazo Pro."
+  hideHeader={true}
+>
+  <PrivacyPage client:load />
+</Layout>

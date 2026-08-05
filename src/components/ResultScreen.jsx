@@ -138,6 +138,13 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
         </div>
 
         <div className="secnote">🔒 Pago seguro · MercadoPago</div>
+        <a 
+          href="#/simulador" 
+          className="btn-next" 
+          style={{ marginBottom: '12px', display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none' }}
+        >
+          🗣️ Entrenar con el Simulador de Entrevista
+        </a>
         <button className="btn-reset" onClick={onReset}>↩ Diligenciar nuevamente / Volver al inicio</button>
       </div>
     );
@@ -165,6 +172,13 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
         </div>
 
         <div className="secnote">🔒 Pago seguro · MercadoPago</div>
+        <a 
+          href="#/simulador" 
+          className="btn-next" 
+          style={{ marginBottom: '12px', display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none' }}
+        >
+          🗣️ Entrenar con el Simulador de Entrevista
+        </a>
         <button className="btn-reset" onClick={onReset}>↩ Diligenciar nuevamente / Volver al inicio</button>
       </div>
     );
@@ -204,6 +218,13 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
         </div>
 
         <div className="secnote">🔒 Pago seguro · MercadoPago</div>
+        <a 
+          href="#/simulador" 
+          className="btn-next" 
+          style={{ marginBottom: '12px', background: 'linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%)', display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none' }}
+        >
+          🗣️ Entrenar con el Simulador (3 Preguntas Críticas)
+        </a>
         <button className="btn-reset" onClick={onReset}>↩ Diligenciar nuevamente / Volver al inicio</button>
       </div>
     );
@@ -229,6 +250,13 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
       </div>
 
       <div className="secnote">🔒 Pago seguro · MercadoPago</div>
+      <a 
+        href="#/simulador" 
+        className="btn-next" 
+        style={{ marginBottom: '12px', background: 'linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%)', display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none' }}
+      >
+        🗣️ Entrenar con el Simulador (3 Preguntas de Alto Riesgo)
+      </a>
       <button className="btn-reset" onClick={onReset}>↩ Diligenciar nuevamente / Volver al inicio</button>
     </div>
   );

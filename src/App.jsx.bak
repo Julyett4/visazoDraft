@@ -9,6 +9,7 @@ import CardSelectStep from './components/CardSelectStep';
 import GenericStep from './components/GenericStep';
 import AutorizacionStep from './components/AutorizacionStep';
 import ResultScreen from './components/ResultScreen';
+import SimulatorScreen from './components/SimulatorScreen';
 import PlanModal from './components/PlanModal';
 import RenovAlertModal from './components/RenovAlertModal';
 import PrivacyPage from './components/PrivacyPage';
@@ -120,6 +121,12 @@ export default function App() {
     window.location.pathname === '/ayuda'
   );
 
+  const [showSimulator, setShowSimulator] = useState(
+    window.location.hash === '#/simulador' || 
+    window.location.hash === '#simulador' ||
+    window.location.pathname === '/simulador'
+  );
+
   const getVisaRouteFromUrl = () => {
     const path = window.location.pathname;
     const hash = window.location.hash;
@@ -185,6 +192,9 @@ export default function App() {
       const isHelp = currentHash === '#/ayuda' || currentHash === '#ayuda' || currentPath === '/ayuda';
       setShowHelp(isHelp);
 
+      const isSim = currentHash === '#/simulador' || currentHash === '#simulador' || currentPath === '/simulador';
+      setShowSimulator(isSim);
+
       setVisaRoute(getVisaRouteFromUrl());
       
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -247,6 +257,14 @@ export default function App() {
   };
 
   const handleFeaturesBack = () => {
+    if (hasNavigated) {
+      window.history.back();
+    } else {
+      window.location.hash = '#/';
+    }
+  };
+
+  const handleSimulatorBack = () => {
     if (hasNavigated) {
       window.history.back();
     } else {
@@ -432,6 +450,13 @@ export default function App() {
       setSol(scoring);
       setStep('resultado');
     });
+  };
+
+  const handleSaveSimulationResults = (resultados) => {
+    setSol((prev) => ({
+      ...prev,
+      simulador: resultados
+    }));
   };
 
   // Scoring engine
@@ -665,7 +690,7 @@ export default function App() {
   };
 
   const progress = PROG[step] || { lbl: '', pct: 0 };
-  const showProgressBar = step !== 'welcome' && !showPrivacy && !showTerms && !showPricing && !showHowItWorks && !showFeatures && !showAbout && !showContact && !showJobs && !showBlog && !showHelp;
+  const showProgressBar = step !== 'welcome' && !showSimulator && !showPrivacy && !showTerms && !showPricing && !showHowItWorks && !showFeatures && !showAbout && !showContact && !showJobs && !showBlog && !showHelp;
 
   // Navigation callbacks for Visas Americanas
   const handleHomeClick = () => {
@@ -730,6 +755,9 @@ export default function App() {
     } else if (showHelp) {
       title = 'Centro de Ayuda | Visazo Pro';
       description = 'Preguntas frecuentes y soporte técnico sobre agendamientos, formularios y pagos.';
+    } else if (showSimulator) {
+      title = 'Simulador de Entrevista Consular | Visazo Pro';
+      description = 'Practica tus respuestas frente al cónsul con nuestro simulador interactivo guiado de Visazo Pro.';
     } else if (visaRoute === 'hub') {
       title = 'Categorías de Visas Americanas | Visazo Pro';
       description = 'Información oficial sobre visas de turismo, estudiante y trabajo para Estados Unidos. Requisitos y aranceles consulares.';
@@ -746,7 +774,7 @@ export default function App() {
     if (descMeta) {
       descMeta.setAttribute('content', description);
     }
-  }, [showPrivacy, showTerms, showPricing, showHowItWorks, showFeatures, visaRoute]);
+  }, [showPrivacy, showTerms, showPricing, showHowItWorks, showFeatures, showSimulator, visaRoute]);
 
   const hideHeader = showPrivacy || showTerms;
 
@@ -796,6 +824,17 @@ export default function App() {
         <BlogIndexPage onBack={handleBlogBack} />
       ) : showHelp ? (
         <HelpCenterPage onBack={handleHelpBack} />
+      ) : showSimulator ? (
+        <div id="app">
+          <div id="card">
+            <SimulatorScreen
+              sol={sol}
+              onOpenPlanModal={(key) => setActivePlanKey(key)}
+              onBack={handleSimulatorBack}
+              onSaveSimulationResults={handleSaveSimulationResults}
+            />
+          </div>
+        </div>
       ) : visaRoute === 'hub' ? (
         <VisasHub 
           onNavigate={handleVisaNavigate} 

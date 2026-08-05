@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 
+const BASE_URL = import.meta.env.BASE_URL || '/';
+
 export default function Header({
   minimal = false,
   onStartDiagnostic
@@ -8,17 +10,24 @@ export default function Header({
   const [a11yMenuOpen, setA11yMenuOpen] = useState(false);
   const a11yRef = useRef(null);
 
-  // Load preferences from localStorage
-  const [highContrast, setHighContrast] = useState(() => localStorage.getItem('hc') === 'true');
-  const [grayscale, setGrayscale] = useState(() => localStorage.getItem('gs') === 'true');
-  const [largeText, setLargeText] = useState(() => localStorage.getItem('lt') === 'true');
-  const [textSpacing, setTextSpacing] = useState(() => localStorage.getItem('ts') === 'true');
-  const [dyslexicFont, setDyslexicFont] = useState(() => localStorage.getItem('df') === 'true');
-  const [underlineLinks, setUnderlineLinks] = useState(() => localStorage.getItem('ul') === 'true');
-  const [highlightInteractives, setHighlightInteractives] = useState(() => localStorage.getItem('hi') === 'true');
-  const [readingGuide, setReadingGuide] = useState(() => localStorage.getItem('rg') === 'true');
-  const [stopAnimations, setStopAnimations] = useState(() => localStorage.getItem('sa') === 'true');
-  const [largeCursor, setLargeCursor] = useState(() => localStorage.getItem('lc') === 'true');
+  // Load preferences from localStorage safely during SSR
+  const safeGetItem = (key) => {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return localStorage.getItem(key);
+    }
+    return null;
+  };
+
+  const [highContrast, setHighContrast] = useState(() => safeGetItem('hc') === 'true');
+  const [grayscale, setGrayscale] = useState(() => safeGetItem('gs') === 'true');
+  const [largeText, setLargeText] = useState(() => safeGetItem('lt') === 'true');
+  const [textSpacing, setTextSpacing] = useState(() => safeGetItem('ts') === 'true');
+  const [dyslexicFont, setDyslexicFont] = useState(() => safeGetItem('df') === 'true');
+  const [underlineLinks, setUnderlineLinks] = useState(() => safeGetItem('ul') === 'true');
+  const [highlightInteractives, setHighlightInteractives] = useState(() => safeGetItem('hi') === 'true');
+  const [readingGuide, setReadingGuide] = useState(() => safeGetItem('rg') === 'true');
+  const [stopAnimations, setStopAnimations] = useState(() => safeGetItem('sa') === 'true');
+  const [largeCursor, setLargeCursor] = useState(() => safeGetItem('lc') === 'true');
 
   const [mouseY, setMouseY] = useState(0);
 
@@ -119,7 +128,7 @@ export default function Header({
         
         {/* LOGO (Consistente con Footer) */}
         <a 
-          href="#/" 
+          href={BASE_URL} 
           onClick={() => setMobileMenuOpen(false)}
           className="logo cursor-pointer transition-transform hover:scale-[1.01]"
         >
@@ -135,31 +144,31 @@ export default function Header({
               {/* Desktop Navigation Menu (Consistente con los estilos de enlaces del Footer) */}
               <nav className="hidden lg:flex items-center gap-8">
                 <a 
-                  href="#/como-funciona"
+                  href={`${BASE_URL}como-funciona`}
                   className="text-[14.5px] font-medium text-white/55 hover:text-white transition-colors duration-200"
                 >
                   ¿Cómo funciona?
                 </a>
                 <a 
-                  href="#/caracteristicas"
+                  href={`${BASE_URL}caracteristicas`}
                   className="text-[14.5px] font-medium text-white/55 hover:text-white transition-colors duration-200"
                 >
                   Características
                 </a>
                 <a 
-                  href="#/precios"
+                  href={`${BASE_URL}precios`}
                   className="text-[14.5px] font-medium text-white/55 hover:text-white transition-colors duration-200"
                 >
                   Precios
                 </a>
                 <a 
-                  href="#/visas"
+                  href={`${BASE_URL}visas`}
                   className="text-[14.5px] font-medium text-white/55 hover:text-white transition-colors duration-200"
                 >
                   Hub de Visas
                 </a>
                 <a 
-                  href="#/blog"
+                  href={`${BASE_URL}blog`}
                   className="text-[14.5px] font-medium text-white/55 hover:text-white transition-colors duration-200"
                 >
                   Blog
@@ -559,7 +568,7 @@ export default function Header({
           style={{ paddingBottom: '28px' }}
         >
           <a 
-            href="#/como-funciona"
+            href={`${BASE_URL}como-funciona`}
             onClick={() => setMobileMenuOpen(false)}
             className="w-full text-center px-4 rounded-xl bg-transparent border border-white/25 text-white/80 active:bg-white/5 active:border-white focus:outline-none transition-all text-sm font-semibold block"
             style={{ background: 'transparent', paddingTop: '16px', paddingBottom: '16px' }}
@@ -567,7 +576,7 @@ export default function Header({
             ¿Cómo funciona?
           </a>
           <a 
-            href="#/caracteristicas"
+            href={`${BASE_URL}caracteristicas`}
             onClick={() => setMobileMenuOpen(false)}
             className="w-full text-center px-4 rounded-xl bg-transparent border border-white/25 text-white/80 active:bg-white/5 active:border-white focus:outline-none transition-all text-sm font-semibold block"
             style={{ background: 'transparent', paddingTop: '16px', paddingBottom: '16px' }}
@@ -575,7 +584,7 @@ export default function Header({
             Características
           </a>
           <a 
-            href="#/precios"
+            href={`${BASE_URL}precios`}
             onClick={() => setMobileMenuOpen(false)}
             className="w-full text-center px-4 rounded-xl bg-transparent border border-white/25 text-white/80 active:bg-white/5 active:border-white focus:outline-none transition-all text-sm font-semibold block"
             style={{ background: 'transparent', paddingTop: '16px', paddingBottom: '16px' }}
@@ -583,7 +592,7 @@ export default function Header({
             Precios
           </a>
           <a 
-            href="#/visas"
+            href={`${BASE_URL}visas`}
             onClick={() => setMobileMenuOpen(false)}
             className="w-full text-center px-4 rounded-xl bg-transparent border border-white/25 text-white/80 active:bg-white/5 active:border-white focus:outline-none transition-all text-sm font-semibold block"
             style={{ background: 'transparent', paddingTop: '16px', paddingBottom: '16px' }}
@@ -591,7 +600,7 @@ export default function Header({
             Hub de Visas
           </a>
           <a 
-            href="#/blog"
+            href={`${BASE_URL}blog`}
             onClick={() => setMobileMenuOpen(false)}
             className="w-full text-center px-4 rounded-xl bg-transparent border border-white/25 text-white/80 active:bg-white/5 active:border-white focus:outline-none transition-all text-sm font-semibold block"
             style={{ background: 'transparent', paddingTop: '16px', paddingBottom: '16px' }}

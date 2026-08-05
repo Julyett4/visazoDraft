@@ -1,0 +1,50 @@
+---
+import Header from '../components/Header.jsx';
+import Footer from '../components/Footer.jsx';
+import '../index.css';
+
+interface Props {
+  title: string;
+  description: string;
+  hideHeader?: boolean;
+}
+
+const { title, description, hideHeader = false } = Astro.props;
+
+// Get base URL for production subpath support
+const baseUrl = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href={`${baseUrl}favicon.svg`} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://*.google-analytics.com https://*.analytics.google.com ws://localhost:* http://localhost:* ws://127.0.0.1:* http://127.0.0.1:*;" />
+    <script is:inline>
+      if (window.self !== window.top) {
+        window.top.location = window.self.location;
+      }
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div class="orb-wrapper">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+    </div>
+
+    {!hideHeader && <Header client:load onStartDiagnostic={() => {
+      window.location.href = `${baseUrl}?start=true`;
+    }} />}
+
+    <slot />
+
+    <Footer client:load />
+  </body>
+</html>

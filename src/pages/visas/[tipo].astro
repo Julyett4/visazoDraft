@@ -1,0 +1,22 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import VisaDetail from '../../components/VisaDetail.jsx';
+import { VISAS_DATA } from '../../data/visasData';
+
+export async function getStaticPaths() {
+  return [
+    { params: { tipo: 'turismo' }, props: { visa: VISAS_DATA.turismo } },
+    { params: { tipo: 'estudiante' }, props: { visa: VISAS_DATA.estudiante } },
+    { params: { tipo: 'trabajo' }, props: { visa: VISAS_DATA.trabajo } },
+  ];
+}
+
+const { visa } = Astro.props;
+---
+
+<Layout 
+  title={visa.seoTitle} 
+  description={visa.seoDescription}
+>
+  <VisaDetail client:load visa={visa} />
+</Layout>

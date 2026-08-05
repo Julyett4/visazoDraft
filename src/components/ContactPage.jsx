@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { enviarMensajeContacto } from '../services/firebase';
 
-export default function ContactPage({ onBack }) {
+export default function ContactPage({ onBack: propOnBack }) {
+  const BASE_URL = import.meta.env.BASE_URL || '/';
+
+  const onBack = propOnBack || (() => {
+    if (document.referrer && document.referrer.includes(window.location.host)) {
+      window.history.back();
+    } else {
+      window.location.href = BASE_URL;
+    }
+  });
   const [form, setForm] = useState({
     nombre: '',
     email: '',

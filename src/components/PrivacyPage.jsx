@@ -1,9 +1,19 @@
-export default function PrivacyPage({ onBack }) {
+export default function PrivacyPage({ onBack: propOnBack }) {
+  const BASE_URL = import.meta.env.BASE_URL || '/';
+
+  const onBack = propOnBack || (() => {
+    if (document.referrer && document.referrer.includes(window.location.host)) {
+      window.history.back();
+    } else {
+      window.location.href = BASE_URL;
+    }
+  });
+
   return (
     <div className="legal-page">
       {/* Header */}
       <header className="legal-header">
-        <a href="#/" className="logo" onClick={(e) => { e.preventDefault(); onBack(); }}>
+        <a href={BASE_URL} className="logo" onClick={(e) => { e.preventDefault(); onBack(); }}>
           <div className="lm">VP</div>
           <span className="ln dark">Visazo <strong>Pro</strong></span>
         </a>
