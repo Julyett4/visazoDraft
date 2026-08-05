@@ -1,6 +1,23 @@
 import React from 'react';
 
-export default function VisaDetail({ visa, onHomeClick, onHubClick, onStartDiagnostic }) {
+export default function VisaDetail({ visa, onHomeClick: propOnHomeClick, onHubClick: propOnHubClick, onStartDiagnostic: propOnStartDiagnostic }) {
+  const BASE_URL = import.meta.env.BASE_URL || '/';
+
+  const onHomeClick = propOnHomeClick || (() => {
+    window.location.href = BASE_URL;
+  });
+
+  const onHubClick = propOnHubClick || (() => {
+    window.location.href = `${BASE_URL}visas`;
+  });
+
+  const onStartDiagnostic = propOnStartDiagnostic || ((category) => {
+    let url = `${BASE_URL}?start=true`;
+    if (category) {
+      url += `&tramite=${category}`;
+    }
+    window.location.href = url;
+  });
   if (!visa) return null;
 
   return (

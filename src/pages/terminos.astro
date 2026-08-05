@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TermsPage from '../components/TermsPage.jsx';
+---
+
+<Layout 
+  title="Términos y Condiciones | Visazo Pro" 
+  description="Términos de servicio, disclaimer de asesoría consular y condiciones de uso de la plataforma Visazo Pro."
+  hideHeader={true}
+>
+  <TermsPage client:load />
+</Layout>

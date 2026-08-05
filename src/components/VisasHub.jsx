@@ -1,7 +1,24 @@
 import React, { useState } from 'react';
 import { VISAS_DATA, ALL_VISAS_DIRECTORY } from '../data/visasData';
 
-export default function VisasHub({ onNavigate, onHomeClick, onStartDiagnostic }) {
+export default function VisasHub({ onNavigate: propOnNavigate, onHomeClick: propOnHomeClick, onStartDiagnostic: propOnStartDiagnostic }) {
+  const BASE_URL = import.meta.env.BASE_URL || '/';
+
+  const onNavigate = propOnNavigate || ((routeKey) => {
+    window.location.href = `${BASE_URL}visas/${routeKey}`;
+  });
+
+  const onHomeClick = propOnHomeClick || (() => {
+    window.location.href = BASE_URL;
+  });
+
+  const onStartDiagnostic = propOnStartDiagnostic || ((category) => {
+    let url = `${BASE_URL}?start=true`;
+    if (category) {
+      url += `&tramite=${category}`;
+    }
+    window.location.href = url;
+  });
   const [searchQuery, setSearchQuery] = useState('');
 
   // Filter the complete directory based on search query

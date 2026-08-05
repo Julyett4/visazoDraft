@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 
-export default function HelpCenterPage({ onBack }) {
+export default function HelpCenterPage({ onBack: propOnBack }) {
+  const BASE_URL = import.meta.env.BASE_URL || '/';
+
+  const onBack = propOnBack || (() => {
+    if (document.referrer && document.referrer.includes(window.location.host)) {
+      window.history.back();
+    } else {
+      window.location.href = BASE_URL;
+    }
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFaq, setActiveFaq] = useState(null);
 

@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 
-export default function BlogIndexPage({ onBack }) {
+export default function BlogIndexPage({ onBack: propOnBack }) {
+  const BASE_URL = import.meta.env.BASE_URL || '/';
+
+  const onBack = propOnBack || (() => {
+    if (document.referrer && document.referrer.includes(window.location.host)) {
+      window.history.back();
+    } else {
+      window.location.href = BASE_URL;
+    }
+  });
   const [activeArticle, setActiveArticle] = useState(null);
 
   const articles = [
