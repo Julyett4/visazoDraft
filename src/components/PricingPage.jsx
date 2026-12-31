@@ -112,7 +112,7 @@ export default function PricingPage({ onBack, onSelectPlan, onStartDiagnostic })
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li>
-            <a href="#/" onClick={(e) => { e.preventDefault(); onBack(); }}>
+            <a href={import.meta.env.BASE_URL} onClick={(e) => { e.preventDefault(); onBack(); }}>
               Inicio
             </a>
           </li>
@@ -176,14 +176,14 @@ export default function PricingPage({ onBack, onSelectPlan, onStartDiagnostic })
         <div className="trust-item">
           <span className="trust-icon">🔒</span>
           <div>
-            <h3 className="trust-title">Pago Único y Cifrado</h3>
+            <h2 className="trust-title">Pago Único y Cifrado</h2>
             <p className="trust-desc">No hay cargos recurrentes ni suscripciones mensuales. Todo se procesa de forma segura a través de MercadoPago.</p>
           </div>
         </div>
         <div className="trust-item">
           <span className="trust-icon">🛡️</span>
           <div>
-            <h3 className="trust-title">Garantía de Acompañamiento</h3>
+            <h2 className="trust-title">Garantía de Acompañamiento</h2>
             <p className="trust-desc">En planes Pro y Premium te acompañamos gratuitamente en un segundo intento si tu visa llega a ser negada.</p>
           </div>
         </div>
@@ -204,7 +204,7 @@ export default function PricingPage({ onBack, onSelectPlan, onStartDiagnostic })
 
       {/* Direct link to free test */}
       <div className="hub-cta-box pricing-cta-box">
-        <h3 className="hub-cta-title">¿Quieres medir tus probabilidades de aprobación primero?</h3>
+        <h2 className="hub-cta-title">¿Quieres medir tus probabilidades de aprobación primero?</h2>
         <p className="hub-cta-text">
           Realiza gratis nuestro diagnóstico inteligente de 3 minutos para evaluar las alertas de riesgo consular en tu perfil.
         </p>

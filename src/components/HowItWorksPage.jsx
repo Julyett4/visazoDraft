@@ -62,7 +62,7 @@ export default function HowItWorksPage({ onBack: propOnBack, onStartDiagnostic: 
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li>
-            <a href="#/" onClick={(e) => { e.preventDefault(); onBack(); }}>
+            <a href={import.meta.env.BASE_URL} onClick={(e) => { e.preventDefault(); onBack(); }}>
               Inicio
             </a>
           </li>
@@ -97,7 +97,7 @@ export default function HowItWorksPage({ onBack: propOnBack, onStartDiagnostic: 
             <div className="timeline-card">
               <div className="timeline-card-header">
                 <span className="timeline-card-icon">{step.icon}</span>
-                <h3 className="timeline-card-title">{step.title}</h3>
+                <h2 className="timeline-card-title">{step.title}</h2>
               </div>
               <p className="timeline-card-desc">{step.desc}</p>
             </div>
@@ -110,7 +110,7 @@ export default function HowItWorksPage({ onBack: propOnBack, onStartDiagnostic: 
         <div className="info-box-summary">
           <span className="info-box-emoji">🎯</span>
           <div className="info-box-content">
-            <h4 className="info-box-title">El 94% de nuestros usuarios preparados consiguen la aprobación</h4>
+            <h2 className="info-box-title">El 94% de nuestros usuarios preparados consiguen la aprobación</h2>
             <p className="info-box-text">
               La diferencia entre una visa aprobada y una negada radica en la preparación y en la consistencia de tu DS-160 con tus respuestas verbales.
             </p>
@@ -120,7 +120,7 @@ export default function HowItWorksPage({ onBack: propOnBack, onStartDiagnostic: 
 
       {/* Call to Action */}
       <div className="hub-cta-box how-cta-box">
-        <h3 className="hub-cta-title">¿Listo para dar el primer paso?</h3>
+        <h2 className="hub-cta-title">¿Listo para dar el primer paso?</h2>
         <p className="hub-cta-text">
           Conoce tu viabilidad consular gratis hoy mismo con nuestro simulador inteligente.
         </p>

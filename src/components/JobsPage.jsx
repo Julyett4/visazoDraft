@@ -69,7 +69,7 @@ export default function JobsPage({ onBack: propOnBack }) {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li>
-            <a href="#/" onClick={(e) => { e.preventDefault(); onBack(); }}>
+            <a href={import.meta.env.BASE_URL} onClick={(e) => { e.preventDefault(); onBack(); }}>
               Inicio
             </a>
           </li>

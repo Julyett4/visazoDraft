@@ -38,7 +38,7 @@ export default function VisasHub({ onNavigate: propOnNavigate, onHomeClick: prop
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li>
-            <a href="#/" onClick={(e) => { e.preventDefault(); onHomeClick(); }}>
+            <a href={import.meta.env.BASE_URL} onClick={(e) => { e.preventDefault(); onHomeClick(); }}>
               Inicio
             </a>
           </li>

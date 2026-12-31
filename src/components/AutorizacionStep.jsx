@@ -40,7 +40,7 @@ export default function AutorizacionStep({ onNext, onBack }) {
           <span className="cht">
             Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012 y la{' '}
             <a 
-              href="#/privacidad" 
+              href={`${import.meta.env.BASE_URL}privacidad`} 
               style={{ color: 'var(--blue)', textDecoration: 'underline', fontWeight: '600' }} 
               onClick={(e) => {
                 e.stopPropagation();

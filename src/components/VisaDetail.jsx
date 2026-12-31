@@ -26,12 +26,12 @@ export default function VisaDetail({ visa, onHomeClick: propOnHomeClick, onHubCl
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li>
-            <a href="#/" onClick={(e) => { e.preventDefault(); onHomeClick(); }}>
+            <a href={import.meta.env.BASE_URL} onClick={(e) => { e.preventDefault(); onHomeClick(); }}>
               Inicio
             </a>
           </li>
           <li>
-            <a href="#/visas" onClick={(e) => { e.preventDefault(); onHubClick(); }}>
+            <a href={`${import.meta.env.BASE_URL}visas`} onClick={(e) => { e.preventDefault(); onHubClick(); }}>
               Visas Americanas
             </a>
           </li>

@@ -42,9 +42,9 @@ export default function PrivacyPage({ onBack: propOnBack }) {
 
       {/* Main Content */}
       <div className="legal-content">
-        <h2 style={{ fontSize: '26px', fontWeight: '800', color: '#0f172a', marginBottom: '12px' }}>
+        <h1 style={{ fontSize: '26px', fontWeight: '800', color: '#0f172a', marginBottom: '12px' }}>
           Política de Tratamiento de Datos Personales
-        </h2>
+        </h1>
         <p style={{ marginBottom: '32px', fontSize: '14.5px', color: '#475569', lineHeight: '1.7' }}>
           De conformidad con la Ley 1581 de 2012, el Decreto 1377 de 2013 y demás normas concordantes, en <strong>Visazo Pro</strong> garantizamos la protección, confidencialidad y correcto tratamiento de los datos personales suministrados por nuestros usuarios en nuestra plataforma de diagnóstico y asesoría consular.
         </p>
@@ -53,9 +53,9 @@ export default function PrivacyPage({ onBack: propOnBack }) {
           
           {/* Sección 1 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               1. Identificación del Responsable del Tratamiento
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7' }}>
               La plataforma digital <strong>Visazo Pro</strong> actúa como responsable del tratamiento de los datos recolectados. Para efectos legales, de notificaciones, peticiones o quejas referidas al Habeas Data, el titular puede contactar a nuestro oficial de datos a través del correo electrónico: <a href="mailto:visazopro@gmail.com" style={{ color: '#2563eb', textDecoration: 'none', fontWeight: '600' }}>visazopro@gmail.com</a>.
             </p>
@@ -63,9 +63,9 @@ export default function PrivacyPage({ onBack: propOnBack }) {
 
           {/* Sección 2 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               2. Tipos de Datos Recolectados y Naturaleza del Servicio
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7', marginBottom: '8px' }}>
               Visazo Pro es una plataforma independiente de asesoría consular orientada a facilitar los procesos de obtención y renovación de la visa americana B1/B2, de estudiante (F1/M1), de trabajo y otros casos especiales. Llevamos a cabo este fin mediante dos modalidades: guiando en el proceso a nuestros clientes, o ejecutándolo por ellos bajo expresa delegación (servicios de diligenciamiento del Formulario DS-160 y agendamiento de citas consulares y/o servicios logísticos).
             </p>
@@ -76,9 +76,9 @@ export default function PrivacyPage({ onBack: propOnBack }) {
 
           {/* Sección 3 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               3. Tratamiento Especial de Datos Sensibles (Historial Migratorio)
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7', marginBottom: '12px' }}>
               En virtud del Artículo 5 de la Ley 1581 de 2012, se consideran datos sensibles aquellos que afectan la intimidad del Titular o cuyo uso indebido puede generar discriminación. Esto incluye respuestas referentes a negaciones previas de visados, estadías no autorizadas en el extranjero (overstay), cancelaciones de visas, y registros de deportaciones.
             </p>
@@ -89,9 +89,9 @@ export default function PrivacyPage({ onBack: propOnBack }) {
 
           {/* Sección 4 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               4. Finalidades del Tratamiento de Datos
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7', marginBottom: '8px' }}>
               Los datos personales recopilados serán procesados para las siguientes finalidades legítimas:
             </p>
@@ -107,9 +107,9 @@ export default function PrivacyPage({ onBack: propOnBack }) {
 
           {/* Sección 5 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               5. Derechos de los Titulares
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7', marginBottom: '8px' }}>
               Como titular de los datos personales, tienes derecho a:
             </p>
@@ -124,9 +124,9 @@ export default function PrivacyPage({ onBack: propOnBack }) {
 
           {/* Sección 6 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               6. Procedimiento para el Ejercicio de tus Derechos
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7', marginBottom: '8px' }}>
               Podrás ejercer tus derechos enviando una comunicación al correo <strong>visazopro@gmail.com</strong> indicando tu nombre completo, número de documento y el derecho que deseas ejercer (consulta, actualización, rectificación, supresión o revocación).
             </p>
@@ -137,9 +137,9 @@ export default function PrivacyPage({ onBack: propOnBack }) {
 
           {/* Sección 7 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               7. Intercambio de Información y Seguridad
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7', marginBottom: '8px' }}>
               Tus datos no serán vendidos, alquilados ni transferidos a terceros con fines publicitarios o lucrativos ajenos a los servicios ofrecidos. La transmisión a encargados tecnológicos (como sistemas de base de datos cifrados de Supabase y pasarelas de pago autorizadas) se hace únicamente bajo estrictos estándares de confidencialidad e idoneidad técnica.
             </p>
@@ -150,9 +150,9 @@ export default function PrivacyPage({ onBack: propOnBack }) {
 
           {/* Sección 8 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               8. Vigencia y Modificaciones
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7' }}>
               Esta política entra en vigencia a partir de su publicación el 9 de junio de 2026. Las bases de datos se mantendrán vigentes durante el tiempo necesario para la adecuada prestación de los servicios contratados, la resolución de consultas o por el tiempo que exijan las obligaciones contractuales, contables y tributarias vigentes en Colombia.
             </p>
