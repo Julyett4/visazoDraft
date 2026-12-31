@@ -4,11 +4,14 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
   const { score, perfil, hallazgos, tipoTramite } = sol;
 
   // Helper for rendering plan buttons
-  const renderPlanBtn = (planKey, styleClass, label, hint, price) => {
+  const renderPlanBtn = (planKey, styleClass, label, hint, fallbackPrice) => {
     const plan = PLANES[planKey];
     if (!plan) return null;
+    const planPrice = plan.precio || fallbackPrice;
+    const billingLabel = planKey === 'ESPECIAL' ? 'Tarifa según caso' : 'Pago único';
     return (
       <button 
+        type="button"
         className={`plan-btn ${styleClass}`} 
         onClick={() => onOpenPlanModal(planKey)}
         key={planKey}
@@ -21,8 +24,11 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
           </div>
         </div>
         <div className="pb-right">
-          <span className="pb-price">{price}</span>
-          <span className="pb-arrow">→</span>
+          <div className="pb-price-wrap">
+            <span className="pb-price">{planPrice}</span>
+            <span className="pb-billing">{billingLabel}</span>
+          </div>
+          <span className="pb-arrow" aria-hidden="true">→</span>
         </div>
       </button>
     );
@@ -85,8 +91,8 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
 
         <div className="plans-wrap">
           <div className="plans-label">🎯 Elige tu plan de renovación</div>
-          {renderPlanBtn('RENOV_PRO', 'pb-blue', 'Plan Pro Renovación', 'Asesoría + Formulario + Agendamiento', '$127.000')}
-          {renderPlanBtn('RENOV_PREMIUM', 'pb-purple', 'Plan Premium Renovación VIP', '+ Logística de entrega y recogida de pasaporte sin filas', '$247.000')}
+          {renderPlanBtn('RENOV_PRO', 'pb-blue', 'Plan Pro Renovación', 'Asesoría + Formulario + Agendamiento', '$127.000 COP')}
+          {renderPlanBtn('RENOV_PREMIUM', 'pb-purple', 'Plan Premium Renovación VIP', '+ Logística de entrega y recogida de pasaporte sin filas', '$247.000 COP')}
         </div>
 
         <div className="secnote">🔒 Pago seguro · MercadoPago</div>
@@ -134,14 +140,13 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
 
         <div className="plans-wrap">
           <div className="plans-label">🎯 Agenda tu asesoría</div>
-          {renderPlanBtn('ESPECIAL', 'pb-purple', 'Asesoría Especializada', 'Sesión para analizar viabilidad y documentación de tu visa especial', 'Consultar')}
+          {renderPlanBtn('ESPECIAL', 'pb-purple', 'Asesoría Especializada', 'Sesión para analizar viabilidad y documentación de tu visa especial', 'Sesión personalizada')}
         </div>
 
         <div className="secnote">🔒 Pago seguro · MercadoPago</div>
         <a 
           href={`${import.meta.env.BASE_URL}simulador`} 
-          className="btn-next" 
-          style={{ marginBottom: '12px', display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none' }}
+          className="btn-next"
         >
           🗣️ Entrenar con el Simulador de Entrevista
         </a>
@@ -167,15 +172,14 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
 
         <div className="plans-wrap">
           <div className="plans-label">🎯 Elige tu plan de acción</div>
-          {renderPlanBtn('PASAPORTE_EXITO', 'pb-verde', 'Pasaporte al Éxito', 'Lista de documentos + recomendaciones personalizadas', '$49.000')}
-          {renderPlanBtn('PLAN_PRO', 'pb-blue', 'Plan Pro', 'Asesoría + DS-160 + Agendamiento de cita', '$197.000')}
+          {renderPlanBtn('PASAPORTE_EXITO', 'pb-verde', 'Pasaporte al Éxito', 'Lista de documentos + recomendaciones personalizadas', '$49.000 COP')}
+          {renderPlanBtn('PLAN_PRO', 'pb-blue', 'Plan Pro', 'Asesoría + DS-160 + Agendamiento de cita', '$197.000 COP')}
         </div>
 
         <div className="secnote">🔒 Pago seguro · MercadoPago</div>
         <a 
           href={`${import.meta.env.BASE_URL}simulador`} 
-          className="btn-next" 
-          style={{ marginBottom: '12px', display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none' }}
+          className="btn-next"
         >
           🗣️ Entrenar con el Simulador de Entrevista
         </a>
@@ -213,15 +217,14 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
 
         <div className="plans-wrap">
           <div className="plans-label">🎯 Elige tu plan de acción</div>
-          {renderPlanBtn('PLAN_PRO', 'pb-blue', 'Plan Pro', 'Asesoría + DS-160 + Agendamiento de cita', '$197.000')}
-          {renderPlanBtn('PLAN_PREMIUM', 'pb-purple', 'Plan Premium', 'Asesoría integral + Videollamada + Plan estratégico 6 meses', '$347.000')}
+          {renderPlanBtn('PLAN_PRO', 'pb-blue', 'Plan Pro', 'Asesoría + DS-160 + Agendamiento de cita', '$197.000 COP')}
+          {renderPlanBtn('PLAN_PREMIUM', 'pb-purple', 'Plan Premium', 'Asesoría integral + Videollamada + Plan estratégico 6 meses', '$347.000 COP')}
         </div>
 
         <div className="secnote">🔒 Pago seguro · MercadoPago</div>
         <a 
           href={`${import.meta.env.BASE_URL}simulador`} 
-          className="btn-next" 
-          style={{ marginBottom: '12px', background: 'linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%)', display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none' }}
+          className="btn-next"
         >
           🗣️ Entrenar con el Simulador (3 Preguntas Críticas)
         </a>
@@ -246,14 +249,13 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
 
       <div className="plans-wrap">
         <div className="plans-label">🎯 Tu plan recomendado</div>
-        {renderPlanBtn('PLAN_PREMIUM', 'pb-rojo', 'Plan Premium', 'Asesoría integral + Videollamada + Plan estratégico 6 meses', '$347.000')}
+        {renderPlanBtn('PLAN_PREMIUM', 'pb-rojo', 'Plan Premium', 'Asesoría integral + Videollamada + Plan estratégico 6 meses', '$347.000 COP')}
       </div>
 
       <div className="secnote">🔒 Pago seguro · MercadoPago</div>
       <a 
         href={`${import.meta.env.BASE_URL}simulador`} 
-        className="btn-next" 
-        style={{ marginBottom: '12px', background: 'linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%)', display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none' }}
+        className="btn-next"
       >
         🗣️ Entrenar con el Simulador (3 Preguntas de Alto Riesgo)
       </a>
