@@ -1375,6 +1375,11 @@ body {
   transform: translateX(3px);
 }
 
+.plan-btn:focus-visible {
+  outline: 2px solid var(--blue2);
+  outline-offset: 2px;
+}
+
 .pb-left {
   display: flex;
   align-items: center;
@@ -1398,7 +1403,7 @@ body {
 
 .pb-hint {
   font-size: 12px;
-  color: #64748b;
+  color: var(--g600, #475569);
   display: block;
   margin-top: 2px;
   line-height: 1.4;
@@ -1421,19 +1426,19 @@ body {
 
 .pb-arrow {
   font-size: 16px;
-  opacity: .4;
+  opacity: .85;
 }
 
-.pb-verde { border-color: #86efac; color: #16a34a; }
-.pb-verde:hover { background: #dcfce7; border-color: #16a34a; }
+.pb-verde { border-color: #86efac; color: #15803d; }
+.pb-verde:hover { background: #dcfce7; border-color: #15803d; }
 .pb-blue { border-color: rgba(37, 99, 235, .3); color: #2563eb; }
 .pb-blue:hover { background: rgba(37, 99, 235, .06); border-color: #2563eb; }
-.pb-purple { border-color: #c4b5fd; color: #7c3aed; }
-.pb-purple:hover { background: #f3e8ff; border-color: #7c3aed; }
-.pb-naranja { border-color: #fdba74; color: #ea580c; }
-.pb-naranja:hover { background: #fff7ed; border-color: #ea580c; }
-.pb-rojo { border-color: #fca5a5; color: #dc2626; }
-.pb-rojo:hover { background: #fee2e2; border-color: #dc2626; }
+.pb-purple { border-color: #c4b5fd; color: #5b21b6; }
+.pb-purple:hover { background: #f3e8ff; border-color: #6d28d9; }
+.pb-naranja { border-color: #fdba74; color: #c2410c; }
+.pb-naranja:hover { background: #fff7ed; border-color: #c2410c; }
+.pb-rojo { border-color: #fca5a5; color: #b91c1c; }
+.pb-rojo:hover { background: #fee2e2; border-color: #b91c1c; }
 
 /* FULL WIDTH LEGAL PAGES */
 .legal-page {
