@@ -1056,6 +1056,7 @@ export function obtenerCategoriasAlerta(fd) {
 
   // Propósito y duración del viaje
   if (data.tiempoEstadia === 'largo') criticas.push('proposito');
+  else if (data.tiempoEstadia === 'medio') riesgo.push('proposito');
   if (data.motivoViaje === 'familia' || data.motivoViaje === 'otro') riesgo.push('proposito');
 
   const criticasUnicas = [...new Set(criticas)];
