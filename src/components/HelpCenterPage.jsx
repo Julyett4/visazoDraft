@@ -79,7 +79,7 @@ export default function HelpCenterPage({ onBack: propOnBack }) {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li>
-            <a href="#/" onClick={(e) => { e.preventDefault(); onBack(); }}>
+            <a href={import.meta.env.BASE_URL} onClick={(e) => { e.preventDefault(); onBack(); }}>
               Inicio
             </a>
           </li>
@@ -129,7 +129,7 @@ export default function HelpCenterPage({ onBack: propOnBack }) {
           {categories.map((cat, idx) => (
             <div key={idx} className={`help-cat-card border-${cat.color}`}>
               <div className="help-cat-icon">{cat.emoji}</div>
-              <h3 className="help-cat-title">{cat.title}</h3>
+              <h2 className="help-cat-title">{cat.title}</h2>
               <p className="help-cat-desc">{cat.desc}</p>
             </div>
           ))}
@@ -183,7 +183,7 @@ export default function HelpCenterPage({ onBack: propOnBack }) {
 
       {/* Direct Contact Banner */}
       <div className="hub-cta-box help-cta-box">
-        <h3 className="hub-cta-title">¿No encontraste la respuesta que buscabas?</h3>
+        <h2 className="hub-cta-title">¿No encontraste la respuesta que buscabas?</h2>
         <p className="hub-cta-text">
           Nuestro equipo de expertos está a tu disposición. Envíanos un mensaje directo y te responderemos en breve.
         </p>

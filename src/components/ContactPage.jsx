@@ -106,7 +106,7 @@ export default function ContactPage({ onBack: propOnBack }) {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li>
-            <a href="#/" onClick={(e) => { e.preventDefault(); onBack(); }}>
+            <a href={import.meta.env.BASE_URL} onClick={(e) => { e.preventDefault(); onBack(); }}>
               Inicio
             </a>
           </li>
@@ -257,7 +257,7 @@ export default function ContactPage({ onBack: propOnBack }) {
         {/* Support Sidebar details */}
         <div className="contact-sidebar">
           <div className="sidebar-box border-blue">
-            <h4 className="sidebar-box-title">Canales Directos</h4>
+            <h2 className="sidebar-box-title">Canales Directos</h2>
             <div className="sidebar-item">
               <span className="sidebar-icon">✉️</span>
               <div>
@@ -279,7 +279,7 @@ export default function ContactPage({ onBack: propOnBack }) {
           </div>
 
           <div className="sidebar-box border-purple">
-            <h4 className="sidebar-box-title">Horario de Atención</h4>
+            <h2 className="sidebar-box-title">Horario de Atención</h2>
             <p className="sidebar-text">
               Lunes a Viernes: 8:00 AM - 6:00 PM
             </p>

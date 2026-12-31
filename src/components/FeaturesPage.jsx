@@ -63,7 +63,7 @@ export default function FeaturesPage({ onBack: propOnBack, onStartDiagnostic: pr
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li>
-            <a href="#/" onClick={(e) => { e.preventDefault(); onBack(); }}>
+            <a href={import.meta.env.BASE_URL} onClick={(e) => { e.preventDefault(); onBack(); }}>
               Inicio
             </a>
           </li>
@@ -88,7 +88,7 @@ export default function FeaturesPage({ onBack: propOnBack, onStartDiagnostic: pr
           <div key={idx} className={`feature-showcase-card border-${feat.color}`}>
             <div className="feature-showcase-header">
               <span className="feature-showcase-icon">{feat.icon}</span>
-              <h3 className="feature-showcase-title">{feat.title}</h3>
+              <h2 className="feature-showcase-title">{feat.title}</h2>
             </div>
             <p className="feature-showcase-desc">{feat.desc}</p>
           </div>
@@ -103,7 +103,7 @@ export default function FeaturesPage({ onBack: propOnBack, onStartDiagnostic: pr
             <span className="stat-lbl">Satisfacción</span>
           </div>
           <div className="info-box-content">
-            <h4 className="info-box-title">Respaldado por resultados reales</h4>
+            <h2 className="info-box-title">Respaldado por resultados reales</h2>
             <p className="info-box-text">
               Nuestra metodología rigurosa combina tecnología de punta y conocimiento experto para brindar un servicio transparente, rápido y libre de frustraciones.
             </p>
@@ -113,7 +113,7 @@ export default function FeaturesPage({ onBack: propOnBack, onStartDiagnostic: pr
 
       {/* Call to Action */}
       <div className="hub-cta-box features-cta-box">
-        <h3 className="hub-cta-title">¿Quieres ver el sistema en acción?</h3>
+        <h2 className="hub-cta-title">¿Quieres ver el sistema en acción?</h2>
         <p className="hub-cta-text">
           Evalúa gratis la viabilidad de tu visa en este momento usando nuestro motor interactivo.
         </p>

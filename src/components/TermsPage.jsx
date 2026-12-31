@@ -42,9 +42,9 @@ export default function TermsPage({ onBack: propOnBack }) {
 
       {/* Main Content */}
       <div className="legal-content">
-        <h2 style={{ fontSize: '26px', fontWeight: '800', color: '#0f172a', marginBottom: '12px' }}>
+        <h1 style={{ fontSize: '26px', fontWeight: '800', color: '#0f172a', marginBottom: '12px' }}>
           Términos y Condiciones de Uso
-        </h2>
+        </h1>
         <p style={{ marginBottom: '32px', fontSize: '14.5px', color: '#475569', lineHeight: '1.7' }}>
           Por favor, lea atentamente estos Términos y Condiciones de Uso antes de utilizar nuestra plataforma y contratar los servicios de asesoría consular ofrecidos por <strong>Visazo Pro</strong>.
         </p>
@@ -53,9 +53,9 @@ export default function TermsPage({ onBack: propOnBack }) {
           
           {/* Sección 1 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               1. Aceptación de los Términos
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7' }}>
               Al acceder, navegar o utilizar la plataforma digital <strong>Visazo Pro</strong> y cualquiera de sus servicios asociados, el usuario manifiesta que ha leído, comprendido y aceptado en su totalidad estos Términos y Condiciones. Si no está de acuerdo con las presentes cláusulas, deberá abstenerse de usar el sitio y contratar los servicios.
             </p>
@@ -63,9 +63,9 @@ export default function TermsPage({ onBack: propOnBack }) {
 
           {/* Sección 2 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               2. Independencia y Exclusión de Afiliación Oficial
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7', marginBottom: '8px' }}>
               <strong>Visazo Pro</strong> es una plataforma y marca operada de forma privada e independiente. <strong>NO tiene ningún tipo de afiliación, asociación, patrocinio ni vínculo oficial con el Gobierno de los Estados Unidos de América</strong>, la Embajada de los EE. UU. en Colombia, el Departamento de Estado de los EE. UU., ni con ninguna otra entidad consular, migratoria o gubernamental nacional o extranjera.
             </p>
@@ -76,9 +76,9 @@ export default function TermsPage({ onBack: propOnBack }) {
 
           {/* Sección 3 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               3. Naturaleza del Servicio y Exclusión de Garantía de Aprobación
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7', marginBottom: '8px' }}>
               El usuario reconoce y acepta de forma expresa que los servicios que presta Visazo Pro son de <strong>obligación de medio y no de resultado</strong>:
             </p>
@@ -94,9 +94,9 @@ export default function TermsPage({ onBack: propOnBack }) {
 
           {/* Sección 4 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               4. Descripción de los Planes y Tarifas de Asesoría
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7', marginBottom: '8px' }}>
               Los servicios de asesoría se encuentran tasados de forma fija en pesos colombianos (COP) según el plan seleccionado por el usuario en la plataforma:
             </p>
@@ -112,9 +112,9 @@ export default function TermsPage({ onBack: propOnBack }) {
 
           {/* Sección 5 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               5. Exclusividad del Pago de Tasas Consulares Oficiales
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', lineHeight: '1.7', fontWeight: '600', color: '#1e293b', marginBottom: '8px' }}>
               IMPORTANTE: Los importes facturados por Visazo Pro corresponden únicamente a los honorarios de asesoramiento técnico y servicios de diligenciamiento.
             </p>
@@ -125,9 +125,9 @@ export default function TermsPage({ onBack: propOnBack }) {
 
           {/* Sección 6 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               6. Obligaciones de Veracidad de la Información
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7', marginBottom: '8px' }}>
               El usuario es el único responsable de la veracidad, exactitud, completitud y licitud de todos los datos suministrados a Visazo Pro. La plataforma realiza el diligenciamiento del Formulario DS-160 basándose de buena fe en los datos que el usuario nos proporciona de manera voluntaria.
             </p>
@@ -138,9 +138,9 @@ export default function TermsPage({ onBack: propOnBack }) {
 
           {/* Sección 7 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               7. Política de Pagos, Retracto y Devoluciones
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7', marginBottom: '8px' }}>
               Todos los pagos dentro del sitio se efectúan a través de pasarelas de pago certificadas (MercadoPago u homólogas). Al procesar el pago de un plan, el usuario autoriza la ejecución del servicio de forma inmediata.
             </p>
@@ -154,9 +154,9 @@ export default function TermsPage({ onBack: propOnBack }) {
 
           {/* Sección 8 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               8. Limitación de Responsabilidad
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7', marginBottom: '8px' }}>
               Visazo Pro no asume ninguna responsabilidad legal por fallos o demoras inherentes a plataformas de terceros o del Gobierno de los EE. UU. Esto incluye, pero no se limita a:
             </p>
@@ -170,9 +170,9 @@ export default function TermsPage({ onBack: propOnBack }) {
 
           {/* Sección 9 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               9. Propiedad Intelectual
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7' }}>
               Todos los contenidos de la plataforma (incluyendo el software de diagnóstico interactivo, algoritmos de puntuación, diseño visual, logos, textos explicativos y bases de datos) son propiedad intelectual exclusiva de Visazo Pro. Queda estrictamente prohibida la reproducción, copia, distribución o comercialización no autorizada de cualquier elemento del sitio.
             </p>
@@ -180,9 +180,9 @@ export default function TermsPage({ onBack: propOnBack }) {
 
           {/* Sección 10 */}
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
               10. Ley Aplicable y Jurisdicción
-            </h3>
+            </h2>
             <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.7' }}>
               Los presentes Términos y Condiciones se regirán e interpretarán de acuerdo con las leyes vigentes de la República de Colombia. Cualquier controversia jurídica derivada del uso de la plataforma será resuelta por los tribunales y juzgados competentes en territorio colombiano.
             </p>

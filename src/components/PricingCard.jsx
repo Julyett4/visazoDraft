@@ -17,7 +17,7 @@ export default function PricingCard({
       
       <div className="card-header-section">
         <div className="card-emoji">{emoji}</div>
-        <h3 className="card-title">{title}</h3>
+        <h2 className="card-title">{title}</h2>
       </div>
       
       <div className="card-price-section">
