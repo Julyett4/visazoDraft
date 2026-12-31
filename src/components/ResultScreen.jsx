@@ -139,7 +139,7 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
 
         <div className="secnote">🔒 Pago seguro · MercadoPago</div>
         <a 
-          href="#/simulador" 
+          href={`${import.meta.env.BASE_URL}simulador`} 
           className="btn-next" 
           style={{ marginBottom: '12px', display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none' }}
         >
@@ -173,7 +173,7 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
 
         <div className="secnote">🔒 Pago seguro · MercadoPago</div>
         <a 
-          href="#/simulador" 
+          href={`${import.meta.env.BASE_URL}simulador`} 
           className="btn-next" 
           style={{ marginBottom: '12px', display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none' }}
         >
@@ -219,7 +219,7 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
 
         <div className="secnote">🔒 Pago seguro · MercadoPago</div>
         <a 
-          href="#/simulador" 
+          href={`${import.meta.env.BASE_URL}simulador`} 
           className="btn-next" 
           style={{ marginBottom: '12px', background: 'linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%)', display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none' }}
         >
@@ -251,7 +251,7 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
 
       <div className="secnote">🔒 Pago seguro · MercadoPago</div>
       <a 
-        href="#/simulador" 
+        href={`${import.meta.env.BASE_URL}simulador`} 
         className="btn-next" 
         style={{ marginBottom: '12px', background: 'linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%)', display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none' }}
       >
