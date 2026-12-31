@@ -176,13 +176,13 @@ function detectarContradicciones(normResp, formData) {
 
   // 2. Tiempo de estadía
   if (
-    formData.tiempoEstadia === 'largo' &&
-    /\b(solo\s+\d\s+dias|una semana|8 dias|10 dias)\b/.test(normResp)
+    (formData.tiempoEstadia === 'largo' || formData.tiempoEstadia === 'medio') &&
+    /\b(solo\s+\d{1,2}\s+dias|una semana|dos semanas|8 dias|10 dias|12 dias|15 dias)\b/.test(normResp)
   ) {
+    const rangoDesc = formData.tiempoEstadia === 'largo' ? 'mayor a 3 meses' : 'entre 1 y 3 meses';
     contradicciones.push({
-      detalle: 'Contradicción de estadía: tu perfil registra intención de estadía mayor a 3 meses, pero respondiste viaje corto.',
-      repregunta:
-        'En su perfil previo indicó una estadía superior a 3 meses y ahora habla de pocos días. ¿Por qué cambió la duración de su viaje?',
+      detalle: `Contradicción de estadía: tu perfil registra intención de estadía ${rangoDesc}, pero respondiste viaje corto.`,
+      repregunta: `En su perfil previo indicó una estadía ${rangoDesc} y ahora habla de pocos días. ¿Por qué cambió la duración de su viaje?`,
     });
   }
 

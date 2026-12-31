@@ -163,7 +163,8 @@ export const DB = {
       { v: 'si_reciente', t: 'Sí, hace menos de 2 años', p: 5, im: 'Crítico' },
     ],
     tiempoEstadia: [
-      { v: 'corto', t: 'Menos de 3 meses', p: 0, im: 'Informativo' },
+      { v: 'corto', t: 'Menos de 1 mes (ej. 1 a 3 semanas)', p: 0, im: 'Informativo' },
+      { v: 'medio', t: 'Entre 1 y 3 meses', p: 2, im: 'Alerta' },
       { v: 'largo', t: 'Más de 3 meses', p: 4, im: 'Crítico' },
     ],
     quienPagaViaje: [
@@ -225,6 +226,8 @@ export const DB = {
     { id: 'negacionVisa', v: 'si_reciente', txt: 'Negación reciente de visa americana' },
     { id: 'familiaresIndocumentados', v: 'si', txt: 'Reporta familiares indocumentados en EE.UU.' },
     { id: 'deportacion', v: 'si', txt: 'Deportación, estancia ilegal severa o visa cancelada registrada en EE.UU.' },
+    { id: 'tiempoEstadia', v: 'medio', txt: 'Estadía turística prolongada (1 a 3 meses) requiere justificación de vacaciones o licencia laboral' },
+    { id: 'tiempoEstadia', v: 'largo', txt: 'Estadía superior a 3 meses genera alta sospecha consular de intención laboral o migratoria' },
   ],
 
   perfilamiento: [
