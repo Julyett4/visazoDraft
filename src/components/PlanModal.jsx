@@ -42,12 +42,21 @@ export default function PlanModal({ isOpen, planKey, onClose, onConfirm }) {
         <h3 className="mtitulo" id="m-titulo">{plan.titulo}</h3>
         <div className="mprecio" id="m-precio">{plan.precio}</div>
         
-        <div className="minc-lbl">¿Qué incluye?</div>
+        <div className="minc-lbl">¿Qué incluye tu servicio de asesoría Visazo Pro?</div>
         <ul className="minc-list" id="m-incluye">
           {plan.incluye.map((inc, i) => (
             <li key={i}>{inc}</li>
           ))}
         </ul>
+
+        <div className="mconsular-notice" role="note">
+          <div className="mconsular-notice-title">
+            ⚠️ Importante: NO incluye la tarifa consular de la embajada ($185 USD)
+          </div>
+          <p className="mconsular-notice-body">
+            Este pago cubre exclusivamente la asesoría y gestión de Visazo Pro. La tasa oficial de solicitud ($185 USD) se paga directamente ante la embajada.
+          </p>
+        </div>
         
         <button 
           className={`mcta mc-${plan.color}`} 

@@ -95,7 +95,7 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
           {renderPlanBtn('RENOV_PREMIUM', 'pb-purple', 'Plan Premium Renovación VIP', '+ Logística de entrega y recogida de pasaporte sin filas', '$247.000 COP')}
         </div>
 
-        <div className="secnote">🔒 Pago seguro · MercadoPago</div>
+        <div className="secnote">🔒 Pago seguro · MercadoPago · Solo asesoría Visazo Pro (no incluye tarifa consular de $185 USD)</div>
         <button className="btn-reset" onClick={onReset}>↩ Diligenciar nuevamente / Volver al inicio</button>
       </div>
     );
@@ -143,7 +143,7 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
           {renderPlanBtn('ESPECIAL', 'pb-purple', 'Asesoría Especializada', 'Sesión para analizar viabilidad y documentación de tu visa especial', 'Sesión personalizada')}
         </div>
 
-        <div className="secnote">🔒 Pago seguro · MercadoPago</div>
+        <div className="secnote">🔒 Pago seguro · MercadoPago · Solo asesoría Visazo Pro (no incluye tarifa consular de $185 USD)</div>
         <a 
           href={`${import.meta.env.BASE_URL}simulador`} 
           className="btn-next"
@@ -176,7 +176,7 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
           {renderPlanBtn('PLAN_PRO', 'pb-blue', 'Plan Pro', 'Asesoría + DS-160 + Agendamiento de cita', '$197.000 COP')}
         </div>
 
-        <div className="secnote">🔒 Pago seguro · MercadoPago</div>
+        <div className="secnote">🔒 Pago seguro · MercadoPago · Solo asesoría Visazo Pro (no incluye tarifa consular de $185 USD)</div>
         <a 
           href={`${import.meta.env.BASE_URL}simulador`} 
           className="btn-next"
@@ -221,7 +221,7 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
           {renderPlanBtn('PLAN_PREMIUM', 'pb-purple', 'Plan Premium', 'Asesoría integral + Videollamada + Plan estratégico 6 meses', '$347.000 COP')}
         </div>
 
-        <div className="secnote">🔒 Pago seguro · MercadoPago</div>
+        <div className="secnote">🔒 Pago seguro · MercadoPago · Solo asesoría Visazo Pro (no incluye tarifa consular de $185 USD)</div>
         <a 
           href={`${import.meta.env.BASE_URL}simulador`} 
           className="btn-next"
@@ -252,7 +252,7 @@ export default function ResultScreen({ sol, onOpenPlanModal, onReset }) {
         {renderPlanBtn('PLAN_PREMIUM', 'pb-rojo', 'Plan Premium', 'Asesoría integral + Videollamada + Plan estratégico 6 meses', '$347.000 COP')}
       </div>
 
-      <div className="secnote">🔒 Pago seguro · MercadoPago</div>
+      <div className="secnote">🔒 Pago seguro · MercadoPago · Solo asesoría Visazo Pro (no incluye tarifa consular de $185 USD)</div>
       <a 
         href={`${import.meta.env.BASE_URL}simulador`} 
         className="btn-next"
