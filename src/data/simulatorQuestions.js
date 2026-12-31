@@ -744,61 +744,546 @@ export const POOL_PREGUNTAS = [
     rojo: "Porque soy muy patriota y no me gusta la comida americana como para quedarme.",
     verde: "Porque tengo una carrera profesional construida durante años, un empleo de alto nivel y mi familia establecida aquí, lazos que no arriesgaría bajo ninguna circunstancia.",
     criterios: ["¿Enfatizaste la irracionalidad de arruinar tu perfil profesional sólido y familiar local?", "¿Evitaste justificaciones subjetivas o informales?", "¿Hablaste con absoluta convicción?"]
+  },
+
+  // ==========================================
+  // VI. OCUPACIÓN, EDAD E INGRESOS (ALERTAS ESPECÍFICAS)
+  // ==========================================
+  {
+    id: "c51",
+    categoria: "ocupacion",
+    pregunta: "Actualmente figura como desempleado. ¿Cómo planea costear un viaje internacional sin una fuente de ingresos laboral activa?",
+    rojo: "Voy a aprovechar que no tengo trabajo para irme unos meses y ver si consigo algo allá.",
+    verde: "Me encuentro en una transición profesional voluntaria tras finalizar mi contrato anterior. Cuento con ahorros propios de mi liquidación y respaldo familiar para un viaje corto de 10 días, y ya tengo procesos de selección activos aquí.",
+    criterios: ["¿Explicaste tu transición laboral sin proyectar desesperación económica?", "¿Demostraste respaldo financiero propio o familiar formal?", "¿Reafirmaste tu retorno por compromisos profesionales locales?"]
+  },
+  {
+    id: "c52",
+    categoria: "ocupacion",
+    pregunta: "Usted es estudiante y aún no tiene empleo formal. ¿Qué garantiza que regresará a terminar sus estudios y no se quedará trabajando en EE.UU.?",
+    rojo: "Si me sale una buena oportunidad allá pues aplazo la universidad y me quedo.",
+    verde: "Estoy cursando el sexto semestre de mi carrera universitaria con matrícula paga para el próximo periodo y dependo académicamente de culminar mi grado aquí en Colombia.",
+    criterios: ["¿Mencionaste tu semestre actual o matrícula vigente como lazo académico?", "¿Descartaste abandonar tus estudios para trabajar en EE.UU.?", "¿Fuiste concreto y seguro?"]
+  },
+  {
+    id: "c53",
+    categoria: "ocupacion",
+    pregunta: "Indica que se dedica al hogar. ¿De dónde provienen los recursos para este viaje y qué la obliga a regresar?",
+    rojo: "Mi pareja me da lo que necesito y la verdad no tengo obligaciones fijas aquí.",
+    verde: "El viaje es financiado dentro del presupuesto familiar junto a mi cónyuge, quien cuenta con empleo formal estable. Permanecen aquí nuestros hijos y el hogar familiar que administro.",
+    criterios: ["¿Vinculaste la financiación con la estabilidad formal de tu cónyuge?", "¿Destacaste tus responsabilidades familiares y de hogar como arraigo?", "¿Evitaste sonar sin compromisos locales?"]
+  },
+  {
+    id: "c54",
+    categoria: "ocupacion",
+    pregunta: "Si no tiene un contrato laboral fijo en este momento, ¿por qué solicita una visa de turismo ahora en lugar de esperar a estabilizarse?",
+    rojo: "Porque un amigo me dijo que es mejor sacarla de una vez antes de que la pongan más difícil.",
+    verde: "Porque cuento con la disponibilidad de tiempo y los ahorros acumulados de mis trabajos anteriores para realizar este viaje turístico de 8 días antes de iniciar mi próximo proyecto laboral.",
+    criterios: ["¿Justificaste el momento del viaje con ahorros propios y un plan corto?", "¿Evitaste sonar oportunista o sin rumbo laboral?", "¿Mantuviste un tono sereno?"]
+  },
+  {
+    id: "c55",
+    categoria: "edad",
+    pregunta: "Es usted muy joven, soltero y sin bienes a su nombre. ¿Por qué no pensar que busca emigrar aprovechando la visa de turista?",
+    rojo: "Todo el mundo a mi edad quiere probar suerte afuera, pero yo solo voy a conocer.",
+    verde: "Mi proyecto de vida profesional y universitario está consolidado en mi país. Tengo vínculos familiares directos aquí, empleo formal y un viaje estrictamente planeado por 10 días.",
+    criterios: ["¿Presentaste lazos tangibles de estudio, empleo o familia acordes a tu edad?", "¿Evitaste validar el estereotipo de migración juvenil?", "¿Hablaste con madurez?"]
+  },
+  {
+    id: "c56",
+    categoria: "edad",
+    pregunta: "A su edad, entre 18 y 25 años, muchos solicitantes usan la visa B1/B2 para trabajar ilegalmente en EE.UU. ¿Cuál es su plan real?",
+    rojo: "Yo no haría eso, aunque si me ofrecen trabajo legal allá pues lo pensaría.",
+    verde: "Mi plan es exclusivamente turístico durante mi receso universitario. Tengo compromisos académicos presenciales y mi red familiar completa en Colombia.",
+    criterios: ["¿Negaste categóricamente cualquier intención de trabajar en EE.UU.?", "¿Aportaste fechas y motivos concretos de retorno académico o laboral?", "¿Fuiste firme?"]
+  },
+  {
+    id: "c57",
+    categoria: "edad",
+    pregunta: "Usted es mayor de 60 años y viaja a visitar a su familia. ¿Tiene seguro médico internacional o planea recibir atención médica allá?",
+    rojo: "Si me enfermo allá mis hijos me llevan a urgencias y el gobierno ayuda.",
+    verde: "Viajo únicamente por 15 días de visita familiar y cuento con póliza de asistencia médica internacional vigente que cubre toda mi estadía, además de mi pensión y bienes en Colombia.",
+    criterios: ["¿Confirmaste cobertura médica internacional privada para tu viaje?", "¿Evitaste proyectar carga pública o intención de permanencia?", "¿Destacaste tu pensión o arraigo local?"]
+  },
+  {
+    id: "c58",
+    categoria: "ingresos",
+    pregunta: "Sus ingresos mensuales son inferiores al costo estimado de este viaje. ¿Cómo va a financiarlo sin endeudarse de forma irresponsable?",
+    rojo: "Voy a sacar un préstamo gota a gota o usar tarjetas al tope y allá veo cómo pago.",
+    verde: "He ahorrado sistemáticamente durante más de un año en una cuenta destinada a vacaciones y viajaré con un presupuesto acotado de 7 días sin comprometer mis obligaciones locales.",
+    criterios: ["¿Demostraste ahorro previo proporcional y un presupuesto realista?", "¿Evitaste mencionar deudas informales o desesperación financiera?", "¿Fuiste claro y transparente?"]
+  },
+  {
+    id: "c59",
+    categoria: "ingresos",
+    pregunta: "Con ingresos entre 1 y 3 millones de pesos, ¿por qué destina ese dinero a viajar a EE.UU. en vez de priorizar sus gastos locales?",
+    rojo: "Porque allá todo es más barato y quiero aprovechar para comprar cosas y revender.",
+    verde: "Porque es una meta personal planificada con ahorro programado de dos años. Mis gastos fijos locales son bajos al vivir en el hogar familiar y cuento con el soporte completo del presupuesto.",
+    criterios: ["¿Evitaste mencionar actividades comerciales o reventa informal en EE.UU.?", "¿Explicaste cómo tu estructura de gastos te permite ahorrar?", "¿Fuiste breve?"]
+  },
+  {
+    id: "c60",
+    categoria: "ingresos",
+    pregunta: "¿Cuánto dinero en efectivo y en tarjetas disponibles lleva exactamente para cubrir su estadía diaria?",
+    rojo: "Llevo como 200 dólares en efectivo porque donde me quedo no me van a cobrar nada.",
+    verde: "Llevo un presupuesto de $1.800 dólares entre efectivo y cupo en tarjeta de crédito propia para cubrir hospedaje, alimentación y traslados durante mis 8 días de turismo.",
+    criterios: ["¿Diste una cifra realista acorde a la duración del viaje?", "¿Demostraste autosuficiencia financiera sin depender de terceros?", "¿Fuiste preciso?"]
+  },
+
+  // ==========================================
+  // VII. CASOS BORDE AVANZADOS (REMOTO, RECIÉN GRADUADOS, 214B, PATROCINIO)
+  // ==========================================
+  {
+    id: "c61",
+    categoria: "ocupacion",
+    pregunta: "Usted trabaja como freelancer para clientes en el exterior. ¿Planea atender reuniones o entregar proyectos mientras esté en EE.UU.?",
+    rojo: "Sí, como trabajo con mi portátil puedo seguir atendiendo clientes desde el hotel sin problema.",
+    verde: "No. He pausado mis entregas y dejado un reemplazo cubriendo mis cuentas durante mis 9 días de vacaciones. Entiendo que no puedo realizar actividad laboral remunerada en territorio estadounidense.",
+    criterios: ["¿Dejaste claro que no trabajarás ni remotamente en EE.UU.?", "¿Demostraste planificación de reemplazo o pausa de proyectos?", "¿Mostraste conocimiento de la norma B1/B2?"]
+  },
+  {
+    id: "c62",
+    categoria: "ocupacion",
+    pregunta: "Se graduó de la universidad hace 4 meses y aún no tiene empleo formal. ¿Por qué no busca trabajo primero antes de viajar?",
+    rojo: "Mientras sale algo aquí quiero ir a EE.UU. a ver qué oportunidades encuentro.",
+    verde: "Este viaje de 10 días es mi regalo de graduación financiado por mis padres. Ya tengo entrevistas programadas al regresar y mi inscripción a especialización inicia el próximo semestre.",
+    criterios: ["¿Presentaste un proyecto académico o laboral inmediato al regreso?", "¿Evitaste sugerir búsqueda de empleo en EE.UU.?", "¿Fuiste concreto con fechas?"]
+  },
+  {
+    id: "c63",
+    categoria: "edad",
+    pregunta: "Tiene 22 años, recién egresado y sin propiedades. ¿Qué lo diferencia de otros jóvenes que se quedan trabajando en EE.UU.?",
+    rojo: "Yo soy una persona honesta y mis papás me enseñaron a cumplir las leyes.",
+    verde: "Tengo un contrato laboral firmado que inicia el próximo mes en mi ciudad, mi núcleo familiar directo reside aquí y mi viaje está estrictamente acotado a 8 días de turismo.",
+    criterios: ["¿Aportaste un compromiso tangible de retorno (contrato, estudios, empresa)?", "¿Evitaste promesas morales subjetivas?", "¿Fuiste directo?"]
+  },
+  {
+    id: "c64",
+    categoria: "economico",
+    pregunta: "Su viaje lo patrocina un tío que vive en Miami. ¿Por qué un familiar en EE.UU. asumiría los gastos de su viaje de turismo?",
+    rojo: "Porque él gana en dólares y me dijo que me fuera a vivir con él un tiempo.",
+    verde: "Él cubre únicamente mi hospedaje por ser su cumpleaños familiar, pero yo financio mis tiquetes aéreos y gastos diarios con mis propios ahorros laborales.",
+    criterios: ["¿Aclaraste tu autonomía financiera en tiquetes y viáticos?", "¿Descartaste intención de quedarte a vivir con el patrocinador?", "¿Fuiste preciso?"]
+  },
+  {
+    id: "c65",
+    categoria: "economico",
+    pregunta: "Declara que viaja por 45 días. ¿Qué empresa en Colombia le autoriza mes y medio de vacaciones pagadas?",
+    rojo: "Ninguna, voy a renunciar antes de viajar o pedir licencia no remunerada indefinida.",
+    verde: "Corregí mi itinerario a 12 días calendario, que corresponde exactamente a mi periodo de vacaciones legales acumuladas y certificadas por mi empleador.",
+    criterios: ["¿Mantuviste una duración coherente con un empleo formal real?", "¿Evitaste mencionar renuncia o licencias indefinidas?", "¿Demonstraste vínculo laboral vigente?"]
+  },
+  {
+    id: "c66",
+    categoria: "proposito",
+    pregunta: "Quiere quedarse 4 meses en EE.UU. 'conociendo'. ¿Cuánto dinero necesita para sostenerse 4 meses sin trabajar?",
+    rojo: "Allá miro cómo me rebusco o me quedo donde unos primos para no gastar tanto.",
+    verde: "No planeo una estadía de 4 meses; mi viaje es de 10 días con un presupuesto cerrado de $2.200 dólares en ahorros propios y reservas hoteleras confirmadas.",
+    criterios: ["¿Acotaste la estadía a un rango turístico lógico?", "¿Rechazaste la idea de 'rebuscarse' o depender de terceros?", "¿Diste cifras reales?"]
+  },
+  {
+    id: "c67",
+    categoria: "historial",
+    pregunta: "Le negaron la visa bajo la sección 214(b) hace 6 meses. ¿Por qué vuelve a aplicar tan pronto?",
+    rojo: "Porque un tramitador me dijo que insistiera hasta que me toque un cónsul distinto.",
+    verde: "Vuelvo a aplicar porque en estos meses obtuve un contrato indefinido con incremento salarial del 30% y regularicé mi registro tributario y patrimonio a mi nombre.",
+    criterios: ["¿Justificaste la nueva solicitud con cambios objetivos y verificables?", "¿Evitaste mencionar tramitadores o 'suerte' con otro cónsul?", "¿Fuiste profesional?"]
+  },
+  {
+    id: "c68",
+    categoria: "historial",
+    pregunta: "En su última solicitud indicó que viajaría por 1 semana y nunca viajó porque fue rechazada. ¿Por qué cambió ahora su destino y acompañantes?",
+    rojo: "No me acuerdo qué puse en el formulario anterior, un asesor me lo llenó.",
+    verde: "En la solicitud anterior planeaba viajar con mi hermano; ahora viajo con mi cónyuge en nuestro aniversario aprovechando nuestras vacaciones laborales conjuntas.",
+    criterios: ["¿Demostraste dominio total de tu historial y DS-160?", "¿Explicaste el cambio de plan con naturalidad y coherencia?", "¿Evitaste culpar a tramitadores?"]
+  },
+  {
+    id: "c69",
+    categoria: "familiar",
+    pregunta: "Tiene dos hermanos viviendo en Nueva York desde hace 8 años. ¿Cómo obtuvo cada uno su estatus migratorio?",
+    rojo: "Entraron con visa de turista hace años y allá hicieron papeles con un abogado.",
+    verde: "Uno reside como ciudadano por matrimonio legal y el otro cuenta con visa de trabajo H-1B patrocinada por su empleador. Ambos mantienen estatus regular.",
+    criterios: ["¿Respondiste con transparencia sobre el estatus legal de tus familiares?", "¿Evitaste normalizar estadías vencidas?", "¿Fuiste conciso?"]
+  },
+  {
+    id: "c70",
+    categoria: "familiar",
+    pregunta: "Su pareja actual reside en EE.UU. y usted viaja a visitarla. ¿Por qué no tramitan una visa de prometido (K-1) si planean futuro juntos?",
+    rojo: "Porque la K-1 se demora mucho y es más fácil entrar con visa de turista y casarse allá.",
+    verde: "Porque mi proyecto profesional y mi empresa están en Colombia. Este viaje es únicamente de 9 días de vacaciones; si en el futuro decidimos residir allá, haremos el trámite consular correspondiente.",
+    criterios: ["¿Descartaste usar la visa B1/B2 para eludir procesos de residencia?", "¿Reafirmaste tus lazos laborales en tu país?", "¿Hablaste con claridad?"]
+  },
+  {
+    id: "c71",
+    categoria: "proposito",
+    pregunta: "Dice que viaja por negocios a una feria comercial, pero no tiene carta de invitación ni credenciales. ¿Cómo comprueba el propósito?",
+    rojo: "Voy a entrar como visitante a ver si consigo clientes para vender mis productos.",
+    verde: "Cuento con el registro de inscripción pago al evento oficial, la agenda de conferencias y la certificación de mi empresa autorizando mi asistencia por 5 días.",
+    criterios: ["¿Respaldaste el viaje de negocios con inscripción y autorización laboral?", "¿Evitaste sugerir ventas directas o trabajo comercial en EE.UU.?", "¿Fuiste preciso?"]
+  },
+  {
+    id: "c72",
+    categoria: "ingresos",
+    pregunta: "Sus ingresos son en efectivo y no tiene extractos bancarios sólidos. ¿Cómo comprobamos su solvencia real?",
+    rojo: "Yo guardo la plata debajo del colchón porque no confío en los bancos.",
+    verde: "Presento mis declaraciones de renta, facturación electrónica de mi negocio y certificados de depósito a término fijo que respaldan mis ingresos declarados.",
+    criterios: ["¿Mencionaste soportes financieros formales y trazables?", "¿Evitaste justificar informalidad bancaria?", "¿Fuiste seguro?"]
+  },
+  {
+    id: "c73",
+    categoria: "garantias",
+    pregunta: "No tiene hijos, no es casado, ni tiene vivienda propia. ¿Qué perdería si decide quedarse en Estados Unidos?",
+    rojo: "Pues la verdad nada material, solo extrañaría a mi familia.",
+    verde: "Perdería 5 años de trayectoria profesional en mi cargo actual, mi estabilidad financiera formal, mis estudios de posgrado en curso y mi historial migratorio limpio.",
+    criterios: ["¿Valoraste tu carrera, antigüedad y futuro profesional como lazos reales?", "¿Evitaste admitir que 'no tienes nada que perder'?", "¿Fuiste firme?"]
+  },
+  {
+    id: "c74",
+    categoria: "historial",
+    pregunta: "Estuvo deportado o le cancelaron una visa en puerto de entrada en el pasado. ¿Por qué deberíamos confiar en que cumplirá la ley ahora?",
+    rojo: "Eso fue un malentendido de los oficiales de migración que no me entendieron.",
+    verde: "Cumplí íntegramente el periodo de inadmisibilidad y hoy presento un perfil completamente distinto: empleo formal de 6 años, familia constituida y documentación transparente sobre ese antecedente.",
+    criterios: ["¿Asumiste el antecedente sin culpar a las autoridades?", "¿Demostraste cumplimiento legal y consolidación actual de arraigo?", "¿Fuiste respetuoso?"]
+  },
+  {
+    id: "c75",
+    categoria: "edad",
+    pregunta: "Tiene 68 años y depende económicamente de sus hijos que viven en EE.UU. ¿Quién cubrirá sus gastos médicos si decide quedarse?",
+    rojo: "Mis hijos me afilian allá o pido ayuda de emergencia si me pasa algo.",
+    verde: "No planeo quedarme; recibo mi pensión de vejez en Colombia donde vivo con mi cónyuge, y viajo solo 14 días con seguro médico internacional ya adquirido.",
+    criterios: ["¿Destacaste tu pensión y hogar en Colombia?", "¿Confirmaste seguro médico privado para el viaje corto?", "¿Descartaste permanencia?"]
+  },
+  {
+    id: "c76",
+    categoria: "economico",
+    pregunta: "Un amigo estadounidense le envió una carta de invitación prometiendo cubrir todos sus gastos. ¿Qué relación comercial o familiar tienen?",
+    rojo: "Nos conocimos por internet hace unos meses y me quiere ayudar a conocer.",
+    verde: "Es un colega profesional con quien colaboré en un proyecto en 2022; sin embargo, yo cubro el 100% de mis tiquetes, hotel y gastos con mis propios recursos.",
+    criterios: ["¿Evitaste depender de cartas de invitación de conocidos informales?", "¿Reafirmaste tu autofinanciación?", "¿Fuiste claro?"]
+  },
+  {
+    id: "c77",
+    categoria: "ingresos",
+    pregunta: "Su salario es de $1.800.000 COP mensuales y el tiquete cuesta $2.500.000 COP. ¿No es desproporcionado gastar más de un mes de sueldo en un viaje?",
+    rojo: "Para eso están las tarjetas de crédito, luego veo cómo las voy pagando a cuotas.",
+    verde: "He ahorrado $400.000 mensuales durante 14 meses específicamente para estas vacaciones, por lo que no comprometo mi salario corriente ni adquiero deudas riesgosas.",
+    criterios: ["¿Explicaste el ahorro programado en el tiempo?", "¿Evitaste mostrar sobreendeudamiento irresponsable?", "¿Fuiste lógico?"]
+  },
+  {
+    id: "c78",
+    categoria: "proposito",
+    pregunta: "Va a viajar solo a Miami por 3 semanas sin reservas de hotel confirmadas. ¿Cuál es su plan real?",
+    rojo: "Voy a buscar un hostal barato cuando llegue y ver qué hago cada día.",
+    verde: "Mi itinerario ajustado es de 9 días con reserva confirmada en hotel de Coral Gables y actividades turísticas definidas, regresando el día 10 a mi trabajo.",
+    criterios: ["¿Mostraste un plan de viaje realista, corto y con hospedaje definido?", "¿Evitaste improvisación sospechosa?", "¿Diste fecha de retorno?"]
+  },
+  {
+    id: "c79",
+    categoria: "familiar",
+    pregunta: "Su hermano fue deportado de EE.UU. hace 3 años. ¿Mantiene contacto con él y por qué su caso sería diferente?",
+    rojo: "Sí, él me aconsejó cómo responder en la entrevista para que me la aprueben.",
+    verde: "Cada solicitud es individual. Yo cuento con historial migratorio limpio, empleo formal de 4 años en Colombia y un propósito turístico corto y verificable.",
+    criterios: ["¿Separaste tu perfil individual del antecedente de tu familiar?", "¿Evitaste mencionar consejos sospechosos?", "¿Fuiste sereno?"]
+  },
+  {
+    id: "c80",
+    categoria: "historial",
+    pregunta: "Nunca ha salido de Colombia y su primer viaje internacional es a Estados Unidos. ¿Por qué no ha viajado a países vecinos sin visa?",
+    rojo: "Porque esos países no me interesan y en Estados Unidos tengo conocidos.",
+    verde: "Porque he concentrado mi tiempo y ahorro en culminar mi carrera y estabilizarme laboralmente; ahora que tengo vacaciones pagas y presupuesto, mi prioridad turística es Orlando.",
+    criterios: ["¿Diste una explicación lógica y madura de tu falta de viajes previos?", "¿Evitaste mencionar que vas por 'conocidos' sin plan turístico?", "¿Fuiste conciso?"]
+  },
+  {
+    id: "c81",
+    categoria: "garantias",
+    pregunta: "Si hoy le apruebo la visa, ¿qué me asegura que en 6 meses no estará viviendo y trabajando en Nueva York?",
+    rojo: "Le aseguro que no, yo odio el frío y nunca dejaría a mi mamá sola.",
+    verde: "Mi contrato indefinido como coordinador logístico, mis aportes pensionales en Colombia y mis obligaciones hipotecarias sobre mi apartamento aquí hacen inviable abandonar mi país.",
+    criterios: ["¿Citaste compromisos económicos y laborales verificables?", "¿Evitaste respuestas emocionales o triviales?", "¿Proyectaste seguridad?"]
+  },
+  {
+    id: "c82",
+    categoria: "ocupacion",
+    pregunta: "Trabaja en una plataforma digital de entregas o transporte sin contrato laboral. ¿Cómo demuestra estabilidad e ingresos?",
+    rojo: "No tengo papeles de eso, pero me va bien en efectivo y manejo mi propio tiempo.",
+    verde: "Cuento con registro tributario RUT, extractos bancarios de los últimos 6 meses con ingresos constantes y cotización activa a seguridad social como independiente.",
+    criterios: ["¿Aportaste trazabilidad bancaria y seguridad social?", "¿Evitaste sonar completamente informal?", "¿Fuiste directo?"]
   }
 ];
 
 /**
- * Selecciona de forma aleatoria 3 preguntas basadas en las respuestas del diagnóstico
- * Si no hay diagnóstico o para completar hasta 3, las elige aleatoriamente del pool completo.
- * @param {Object} fd Respuestas del formulario
- * @returns {Array} Listado de 3 objetos de pregunta seleccionados
+ * Identifica las categorías de alerta activas en el perfil del solicitante,
+ * separando alertas críticas de alertas de riesgo moderado y deduplicando categorías.
+ * @param {Object} fd Respuestas del formulario de diagnóstico
+ * @returns {{ criticas: string[], riesgo: string[] }} Categorías deduplicadas
  */
-export function obtenerPreguntasPersonalizadas(fd) {
-  // 1. Identificar las alertas activas en el perfil del usuario
-  const alertasDetectadas = [];
+export function obtenerCategoriasAlerta(fd) {
+  const data = fd || {};
+  const criticas = [];
+  const riesgo = [];
 
-  if (fd.ocupacion === 'DES') alertasDetectadas.push('ocupacion');
-  if (fd.ocupacion === 'EST') alertasDetectadas.push('ocupacion');
-  if (fd.ocupacion === 'HOG') alertasDetectadas.push('ocupacion');
-  if (fd.ingresosMensuales === 'IN' || fd.ingresosMensuales === 'BA') alertasDetectadas.push('economico');
-  if (fd.quienPagaViaje === 'AMI' || fd.quienPagaViaje === 'FAM' || fd.quienPagaViaje === 'PAD') alertasDetectadas.push('economico');
-  if (fd.viajesInternacionales === '0') alertasDetectadas.push('historial');
-  if (fd.negacionVisa === 'si_reciente' || fd.negacionVisa === 'si_antigua') alertasDetectadas.push('historial');
-  if (fd.familiaresIndocumentados === 'si') alertasDetectadas.push('familiar');
-  if (fd.deportacion === 'si') alertasDetectadas.push('historial');
-  if (fd.tiempoEstadia === 'largo') alertasDetectadas.push('proposito');
-  if (fd.motivoViaje === 'familia') alertasDetectadas.push('proposito');
-  if (fd.edad === '18_25') alertasDetectadas.push('familiar');
+  // Ocupación
+  if (data.ocupacion === 'DES') criticas.push('ocupacion');
+  else if (data.ocupacion === 'EST' || data.ocupacion === 'HOG') riesgo.push('ocupacion');
 
+  // Edad
+  if (data.edad === '18_25' || data.edad === 'mayor60') riesgo.push('edad');
+
+  // Estado civil y dependientes
+  if (data.estadoCivil === 'SO' || data.estadoCivil === 'D') riesgo.push('familiar');
+  if (data.dependientes === 'no') riesgo.push('garantias');
+
+  // Ingresos y solvencia
+  if (data.ingresosMensuales === 'IN') criticas.push('ingresos');
+  else if (data.ingresosMensuales === 'BA') riesgo.push('ingresos');
+
+  // Propiedades y patrocinio económico
+  if (data.propiedades === 'no') riesgo.push('economico');
+  if (data.quienPagaViaje === 'AMI') criticas.push('economico');
+  else if (data.quienPagaViaje === 'FAM' || data.quienPagaViaje === 'PAD') riesgo.push('economico');
+
+  // Historial migratorio y viajes
+  if (data.viajesInternacionales === '0') criticas.push('historial');
+  else if (data.viajesInternacionales === '1') riesgo.push('historial');
+
+  if (data.negacionVisa === 'si_reciente') criticas.push('historial');
+  else if (data.negacionVisa === 'si_antigua') riesgo.push('historial');
+
+  if (data.deportacion === 'si') criticas.push('historial');
+
+  // Lazos familiares en EE.UU.
+  if (data.familiaresIndocumentados === 'si') criticas.push('familiar');
+
+  // Propósito y duración del viaje
+  if (data.tiempoEstadia === 'largo') criticas.push('proposito');
+  if (data.motivoViaje === 'familia' || data.motivoViaje === 'otro') riesgo.push('proposito');
+
+  const criticasUnicas = [...new Set(criticas)];
+  const riesgoUnicas = [...new Set(riesgo)].filter((cat) => !criticasUnicas.includes(cat));
+
+  return { criticas: criticasUnicas, riesgo: riesgoUnicas };
+}
+
+function mezclarArray(items) {
+  const copia = [...items];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+/**
+ * Selecciona 3 preguntas personalizadas basadas en las respuestas del diagnóstico.
+ * Prioriza alertas críticas y de riesgo deduplicadas usando Fisher-Yates shuffle,
+ * excluyendo preguntas recientes (`options.excludeIds`) para evitar repeticiones.
+ * @param {Object} fd Respuestas del formulario
+ * @param {Object} [options] Opciones de selección
+ * @param {Array<string>|Set<string>} [options.excludeIds] IDs de preguntas recientes a evitar
+ * @returns {Array} Listado de 3 objetos de pregunta distintos
+ */
+export function obtenerPreguntasPersonalizadas(fd, options = {}) {
+  const rawExclude = options?.excludeIds;
+  const excludeSet =
+    rawExclude instanceof Set
+      ? rawExclude
+      : new Set(Array.isArray(rawExclude) ? rawExclude : []);
+
+  const { criticas, riesgo } = obtenerCategoriasAlerta(fd);
+  const categoriasPriorizadas = [...mezclarArray(criticas), ...mezclarArray(riesgo)];
   const seleccionadas = [];
 
-  // 2. Si hay alertas, intentar sacar preguntas correspondientes a esas categorías
-  if (alertasDetectadas.length > 0) {
-    // Agrupar preguntas del pool por la categoría de las alertas detectadas
-    alertasDetectadas.forEach((catAlerta) => {
-      const preguntasDeCategoria = POOL_PREGUNTAS.filter((p) => p.categoria === catAlerta);
-      
-      // Tomar una pregunta aleatoria de esta categoría que no esté ya seleccionada
-      const disponibles = preguntasDeCategoria.filter((p) => !seleccionadas.some((s) => s.id === p.id));
-      if (disponibles.length > 0) {
-        const azar = disponibles[Math.floor(Math.random() * disponibles.length)];
-        seleccionadas.push(azar);
-      }
-    });
+  const tomarDeCategoria = (catAlerta, respetarExclude) => {
+    const candidatos = POOL_PREGUNTAS.filter(
+      (p) =>
+        p.categoria === catAlerta &&
+        !seleccionadas.some((s) => s.id === p.id) &&
+        (!respetarExclude || !excludeSet.has(p.id))
+    );
+    if (candidatos.length === 0) return false;
+    const barajados = mezclarArray(candidatos);
+    seleccionadas.push(barajados[0]);
+    return true;
+  };
+
+  // 1. Primera pasada: 1 pregunta aleatoria por cada categoría de alerta (respetando excludeIds)
+  for (const catAlerta of categoriasPriorizadas) {
+    if (seleccionadas.length >= 3) break;
+    tomarDeCategoria(catAlerta, true);
   }
 
-  // Ordenar aleatoriamente las preguntas críticas seleccionadas
-  let finalPreguntas = seleccionadas.sort(() => 0.5 - Math.random()).slice(0, 3);
-
-  // 3. Si no completamos 3 preguntas, rellenar de forma aleatoria del pool completo
-  while (finalPreguntas.length < 3) {
-    const disponiblesPool = POOL_PREGUNTAS.filter((p) => !finalPreguntas.some((f) => f.id === p.id));
-    if (disponiblesPool.length === 0) break; // Por si acaso se acaba el pool
-    
-    const azarPool = disponiblesPool[Math.floor(Math.random() * disponiblesPool.length)];
-    finalPreguntas.push(azarPool);
+  // 2. Segunda pasada si hay pocas categorías de alerta: completar dentro de las mismas categorías
+  if (seleccionadas.length < 3 && categoriasPriorizadas.length > 0) {
+    for (const catAlerta of mezclarArray(categoriasPriorizadas)) {
+      if (seleccionadas.length >= 3) break;
+      tomarDeCategoria(catAlerta, true);
+    }
   }
 
-  // 4. Mezclar el orden final de las 3 preguntas
-  return finalPreguntas.sort(() => 0.5 - Math.random());
+  // 3. Rellenar desde el pool general excluyendo recientes
+  if (seleccionadas.length < 3) {
+    const disponiblesPool = mezclarArray(
+      POOL_PREGUNTAS.filter(
+        (p) => !seleccionadas.some((f) => f.id === p.id) && !excludeSet.has(p.id)
+      )
+    );
+    for (const p of disponiblesPool) {
+      if (seleccionadas.length >= 3) break;
+      seleccionadas.push(p);
+    }
+  }
+
+  // 4. Solo si excludeIds agotó casi todo el pool, permitir respaldo sin excludeIds
+  if (seleccionadas.length < 3) {
+    const respaldoPool = mezclarArray(
+      POOL_PREGUNTAS.filter((p) => !seleccionadas.some((f) => f.id === p.id))
+    );
+    for (const p of respaldoPool) {
+      if (seleccionadas.length >= 3) break;
+      seleccionadas.push(p);
+    }
+  }
+
+  return mezclarArray(seleccionadas);
+}
+
+const REEMPLAZOS_FUISTE_NEUTRO = [
+  [/¿Fuiste breve y preciso\?/g, '¿Respondiste con brevedad y precisión?'],
+  [/¿Fuiste claro y transparente\?/g, '¿Respondiste con claridad y transparencia?'],
+  [/¿Fuiste concreto y seguro\?/g, '¿Respondiste de forma concreta y con seguridad?'],
+  [/¿Fuiste concreto con fechas\?/g, '¿Diste fechas concretas?'],
+  [/¿Fuiste directo al grano\?/g, '¿Fuiste al grano sin rodeos?'],
+  [/¿Fuiste sumamente breve al cerrar la entrevista\?/g, '¿Cerraste la entrevista con máxima brevedad?'],
+  [/¿Fuiste concis[oa]\?/g, '¿Respondiste de forma concisa?'],
+  [/¿Fuiste claro\?/g, '¿Respondiste con claridad?'],
+  [/¿Fuiste directo\?/g, '¿Respondiste de forma directa?'],
+  [/¿Fuiste preciso\?/g, '¿Respondiste con precisión?'],
+  [/¿Fuiste concreto\?/g, '¿Respondiste de forma concreta?'],
+  [/¿Fuiste específico\?/g, '¿Respondiste de forma específica?'],
+  [/¿Fuiste diplomático\?/g, '¿Respondiste con diplomacia?'],
+  [/¿Fuiste lógico\?/g, '¿Respondiste con lógica?'],
+  [/¿Fuiste maduro\?/g, '¿Respondiste con madurez?'],
+  [/¿Fuiste práctico\?/g, '¿Respondiste de forma práctica?'],
+  [/¿Fuiste respetuoso\?/g, '¿Respondiste con respeto?'],
+  [/¿Fuiste rotundo\?/g, '¿Respondiste de forma rotunda?'],
+  [/¿Fuiste seguro\?/g, '¿Respondiste con seguridad?'],
+  [/¿Fuiste sereno\?/g, '¿Respondiste con serenidad?'],
+];
+
+const ADJETIVOS_FUISTE_FEMENINO = [
+  'breve y preciso',
+  'claro y transparente',
+  'concreto y seguro',
+  'concreto',
+  'directo',
+  'conciso',
+  'claro',
+  'preciso',
+  'específico',
+  'diplomático',
+  'lógico',
+  'maduro',
+  'práctico',
+  'respetuoso',
+  'rotundo',
+  'seguro',
+  'sereno',
+];
+
+function femenizarAdjetivo(adj) {
+  return adj
+    .replace(/\bpreciso\b/g, 'precisa')
+    .replace(/\bclaro\b/g, 'clara')
+    .replace(/\bconcreto\b/g, 'concreta')
+    .replace(/\bseguro\b/g, 'segura')
+    .replace(/\bdirecto\b/g, 'directa')
+    .replace(/\bconciso\b/g, 'concisa')
+    .replace(/\bespecífico\b/g, 'específica')
+    .replace(/\bdiplomático\b/g, 'diplomática')
+    .replace(/\blógico\b/g, 'lógica')
+    .replace(/\bmaduro\b/g, 'madura')
+    .replace(/\bpráctico\b/g, 'práctica')
+    .replace(/\brespetuoso\b/g, 'respetuosa')
+    .replace(/\brotundo\b/g, 'rotunda')
+    .replace(/\bsereno\b/g, 'serena');
+}
+
+/**
+ * Adapta términos con marca de género en preguntas, repreguntas y criterios de autoevaluación
+ * según el pronombre preferido del usuario (`'el'`, `'ella'` o `'neutro'`).
+ * @param {string} texto Texto original
+ * @param {'el'|'ella'|'neutro'} [genero='neutro'] Pronombre seleccionado
+ * @returns {string} Texto adaptado
+ */
+export function adaptarGeneroTexto(texto, genero = 'neutro') {
+  if (!texto || typeof texto !== 'string') return texto || '';
+  const g = genero === 'el' || genero === 'ella' ? genero : 'neutro';
+  let out = texto;
+
+  if (g === 'el') {
+    out = out
+      .replace(/\b(casado|soltero|solo|acompañado|desempleado|desocupado|graduado|egresado|invitado|interesado|preparado|dispuesto|alojado|contratado|patrocinado|respaldado|deportado)\/a\b/gi, '$1')
+      .replace(/\bél\/ella\b/gi, (m) => (m[0] === 'É' ? 'Él' : 'él'))
+      .replace(/\bel\/la\b/gi, (m) => (m[0] === 'E' ? 'El' : 'el'))
+      .replace(/\bun\/una\b/gi, (m) => (m[0] === 'U' ? 'Un' : 'un'))
+      .replace(/\bseñor\/señora\b/gi, (m) => (m[0] === 'S' ? 'Señor' : 'señor'))
+      .replace(/\b(viaja|viajar|vive|regresa|descansar)\s+sola\b/gi, '$1 solo')
+      .replace(/\bsolicita la visa junto a su esposo\b/gi, 'solicita la visa junto a su cónyuge')
+      .replace(/\bMi esposo debe permanecer\b/gi, 'Mi cónyuge debe permanecer')
+      .replace(/¿Fuiste concisa\?/g, '¿Fuiste conciso?');
+    return out;
+  }
+
+  if (g === 'ella') {
+    out = out
+      .replace(/\b(casado|soltero|solo|acompañado|desempleado|desocupado|graduado|egresado|invitado|interesado|preparado|dispuesto|alojado|contratado|patrocinado|respaldado|deportado)\/a\b/gi, (_, w) => w.slice(0, -1) + 'a')
+      .replace(/\bél\/ella\b/gi, (m) => (m[0] === 'É' ? 'Ella' : 'ella'))
+      .replace(/\bel\/la\b/gi, (m) => (m[0] === 'E' ? 'La' : 'la'))
+      .replace(/\bun\/una\b/gi, (m) => (m[0] === 'U' ? 'Una' : 'una'))
+      .replace(/\bseñor\/señora\b/gi, (m) => (m[0] === 'S' ? 'Señora' : 'señora'))
+      .replace(/\b(viaja|viajar|vive|regresa|descansar)\s+solo\b(?!\/a)/gi, '$1 sola')
+      .replace(/\b(muy joven,\s*)soltero\b(?!\/a)/gi, '$1soltera')
+      .replace(/\b(figura como|está|es)\s+desempleado\b(?!\/a)/gi, '$1 desempleada')
+      .replace(/\b(recién)\s+egresado\b(?!\/a)/gi, '$1 egresada')
+      .replace(/\b(recién)\s+graduado\b(?!\/a)/gi, '$1 graduada')
+      .replace(/\b(viaja|si viaja)\s+acompañado\b(?!\/a)/gi, '$1 acompañada')
+      .replace(/\b(Estuvo)\s+deportado\b(?!\/a)/gi, '$1 deportada')
+      .replace(/\b(invitado|interesado|preparado|dispuesto|alojado|contratado|patrocinado|respaldado)\b(?!\/a)/gi, (m) =>
+        m.slice(0, -1) + 'a'
+      );
+
+    for (const adj of ADJETIVOS_FUISTE_FEMENINO) {
+      const rx = new RegExp(`¿Fuiste ${adj}(?=[\\s?])`, 'g');
+      out = out.replace(rx, `¿Fuiste ${femenizarAdjetivo(adj)}`);
+    }
+    return out;
+  }
+
+  // g === 'neutro'
+  out = out
+    .replace(/\b(viaja|viajar|vive|regresa)\s+solo\/a\b/gi, '$1 sin acompañantes')
+    .replace(/\b(descansar)\s+solo\/a\b/gi, '$1 por tu cuenta')
+    .replace(/\bsolo\/a\b/gi, 'sin acompañantes')
+    .replace(/\b(acompañado)\/a\b/gi, 'con acompañantes')
+    .replace(/\bmuy joven,\s*soltero\b(?!\/a)/gi, 'muy joven, sin cónyuge')
+    .replace(/(?<!\/a)\bsoltero\b(?!\/a)/gi, 'sin cónyuge')
+    .replace(/\bcasado\/a\b/gi, 'casado o casada')
+    .replace(/\bsoltero\/a\b/gi, 'soltero o soltera')
+    .replace(/\b(desempleado|desocupado|graduado|egresado|invitado|interesado|preparado|dispuesto|alojado|contratado|patrocinado|respaldado|deportado)\/a\b/gi, (_, w) => `${w} o ${w.slice(0, -1)}a`)
+    .replace(/\bél\/ella\b/gi, 'esa persona')
+    .replace(/\bel\/la\b/gi, 'la persona')
+    .replace(/\bun\/una\b/gi, 'una persona')
+    .replace(/\bseñor\/señora\b/gi, 'solicitante')
+    .replace(/\b(viaja|viajar|vive|regresa)\s+sol[oa]\b(?!\/a)/gi, '$1 sin acompañantes')
+    .replace(/\bdescansar sol[oa]\b(?!\/a)/gi, 'descansar por tu cuenta')
+    .replace(/\bfigura como desempleado\b(?!\/a)/gi, 'figura sin empleo activo')
+    .replace(/\bdesempleado\b(?!\/a)/gi, 'sin empleo activo')
+    .replace(/\brecién egresado\b(?!\/a)/gi, 'con egreso reciente')
+    .replace(/\b(viaja|si viaja)\s+acompañado\b(?!\/a)/gi, '$1 con acompañantes')
+    .replace(/\bEstuvo deportado\b(?!\/a)/gi, 'Tuvo una orden de deportación');
+
+  for (const [rx, rep] of REEMPLAZOS_FUISTE_NEUTRO) {
+    out = out.replace(rx, rep);
+  }
+  return out;
 }

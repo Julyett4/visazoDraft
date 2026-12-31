@@ -1,7 +1,48 @@
-import { useState, useEffect, useRef } from 'react';
-import { obtenerPreguntasPersonalizadas, POOL_PREGUNTAS } from '../data/simulatorQuestions';
-import { PLANES } from '../data/db';
+import { useState, useEffect, useRef, useMemo } from 'react';
+import { obtenerPreguntasPersonalizadas, POOL_PREGUNTAS, adaptarGeneroTexto } from '../data/simulatorQuestions';
+import { evaluarRespuestaConsular, generarReporteFinalConsular } from '../services/consularEngine';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+
+const RECENT_IDS_KEY = 'visazo_sim_recent_ids';
+
+function getRecentQuestionIds() {
+  try {
+    const raw = localStorage.getItem(RECENT_IDS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentQuestionIds(ids) {
+  try {
+    const maxKeep = Math.max(0, POOL_PREGUNTAS.length - 6);
+    const deduped = Array.from(new Set(ids));
+    const trimmed = deduped.length > maxKeep ? deduped.slice(-maxKeep) : deduped;
+    localStorage.setItem(RECENT_IDS_KEY, JSON.stringify(trimmed));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function selectBestSpanishVoice(voices) {
+  if (!Array.isArray(voices) || voices.length === 0) return null;
+  const spanishVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
+  if (spanishVoices.length === 0) return null;
+
+  const scoreVoice = (v) => {
+    const name = (v.name || '').toLowerCase();
+    let score = 0;
+    if (/natural|online|neural|wavenet|google/.test(name)) score += 100;
+    if (/paulina|monica|mónica|jorge|juan|dalia|alonso|sabina|raul|raúl/.test(name)) score += 50;
+    if (v.lang.toLowerCase().includes('co') || v.lang.toLowerCase().includes('mx') || v.lang.toLowerCase().includes('us')) score += 10;
+    if (!v.localService) score += 5;
+    return score;
+  };
+
+  return [...spanishVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+}
 
 function resaltarPalabrasTrampa(texto) {
   if (!texto) return { html: '', trampasDetectadas: [] };
@@ -129,6 +170,43 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
   const [recordingError, setRecordingError] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
+  const [isSubstantiationOpen, setIsSubstantiationOpen] = useState(false);
+
+  // Motor consular inteligente y repregunta dinámica
+  const [evalResult, setEvalResult] = useState(null);
+  const [streamedAnalysis, setStreamedAnalysis] = useState('');
+  const [followUpAnswerText, setFollowUpAnswerText] = useState('');
+  const [followUpResult, setFollowUpResult] = useState(null);
+  const [analyzingFollowUp, setAnalyzingFollowUp] = useState(false);
+  const [finalReport, setFinalReport] = useState(null);
+
+  // Web Speech API (TTS Voz del Cónsul + STT Dictado)
+  const [speechSupported] = useState(
+    () => typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition)
+  );
+  const [ttsSupported] = useState(
+    () => typeof window !== 'undefined' && 'speechSynthesis' in window
+  );
+  const [consulVoiceEnabled, setConsulVoiceEnabled] = useState(false);
+
+  // Preferencia de pronombre / género ('el' | 'ella' | 'neutro')
+  const [genero, setGenero] = useState(() => {
+    try {
+      const saved = localStorage.getItem('visazo_sim_genero');
+      return ['el', 'ella', 'neutro'].includes(saved) ? saved : 'neutro';
+    } catch {
+      return 'neutro';
+    }
+  });
+
+  const handleGeneroChange = (nextGenero) => {
+    setGenero(nextGenero);
+    try {
+      localStorage.setItem('visazo_sim_genero', nextGenero);
+    } catch {
+      // ignore storage errors
+    }
+  };
   
   // Checkboxes de autoevaluación para la pregunta actual
   const [checkedCriterios, setCheckedCriterios] = useState([false, false, false]);
@@ -138,8 +216,19 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
   const [finalScore, setFinalScore] = useState(0);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
-  // Referencia para la API de reconocimiento de voz
+  // Referencia para la API de reconocimiento de voz y mejor voz TTS
   const recognitionRef = useRef(null);
+  const bestVoiceRef = useRef(null);
+
+  const formData = useMemo(() => {
+    const fd = {};
+    if (sol && Array.isArray(sol.respuestas)) {
+      sol.respuestas.forEach((r) => {
+        fd[r.preguntaId] = r.respuesta;
+      });
+    }
+    return fd;
+  }, [sol]);
 
   // Desplazarse de forma suave hasta el card del simulador al montarse el componente
   useEffect(() => {
@@ -153,21 +242,25 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
 
   // Inicializar preguntas basadas en el diagnóstico del usuario
   useEffect(() => {
-    let respuestasDiagnostico = [];
-    if (sol && sol.respuestas) {
-      respuestasDiagnostico = sol.respuestas;
-    }
-    
-    const fd = {};
-    respuestasDiagnostico.forEach((r) => {
-      fd[r.preguntaId] = r.respuesta;
+    const seleccionadas = obtenerPreguntasPersonalizadas(formData, {
+      excludeIds: getRecentQuestionIds()
     });
-    const seleccionadas = obtenerPreguntasPersonalizadas(fd);
     setPreguntas(seleccionadas);
-  }, [sol]);
+  }, [formData]);
 
-  // Inicializar Web Speech API para dictado por voz
+  // Inicializar Web Speech API (dictado por voz y voces TTS)
   useEffect(() => {
+    const hasSpeechSynthesis = typeof window !== 'undefined' && 'speechSynthesis' in window;
+    const updateVoices = () => {
+      if (hasSpeechSynthesis) {
+        bestVoiceRef.current = selectBestSpanishVoice(window.speechSynthesis.getVoices());
+      }
+    };
+    if (hasSpeechSynthesis) {
+      updateVoices();
+      window.speechSynthesis.onvoiceschanged = updateVoices;
+    }
+
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
       const rec = new SpeechRecognition();
@@ -201,7 +294,89 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
 
       recognitionRef.current = rec;
     }
+
+    return () => {
+      if (hasSpeechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = null;
+        window.speechSynthesis.cancel();
+      }
+    };
   }, []);
+
+  const utterConsulText = (text) => {
+    if (!ttsSupported || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voice = bestVoiceRef.current || selectBestSpanishVoice(window.speechSynthesis.getVoices());
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+      } else {
+        utterance.lang = 'es-CO';
+      }
+      utterance.rate = 0.97;
+      utterance.pitch = 0.98;
+      window.speechSynthesis.speak(utterance);
+    } catch (e) {
+      console.error('Error en speechSynthesis:', e);
+    }
+  };
+
+  const speakConsulText = (text) => {
+    if (!consulVoiceEnabled) return;
+    utterConsulText(text);
+  };
+
+  // Leer la pregunta del cónsul en voz alta cuando cambia y la voz está activa
+  useEffect(() => {
+    if (subStep === 'pregunta' && consulVoiceEnabled && preguntas[currentIdx]?.pregunta && !showFeedback && !analyzing) {
+      speakConsulText(adaptarGeneroTexto(preguntas[currentIdx].pregunta, genero));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subStep, currentIdx, consulVoiceEnabled, genero]);
+
+  // Efecto de escritura progresiva para el análisis personalizado del cónsul
+  useEffect(() => {
+    const fullText = evalResult?.analisisPersonalizado || '';
+    if (!showFeedback || !fullText) {
+      return;
+    }
+
+    const prefersReduced = typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      const t = setTimeout(() => setStreamedAnalysis(fullText), 0);
+      return () => clearTimeout(t);
+    }
+
+    let idx = 0;
+    const timer = setInterval(() => {
+      idx += 4;
+      if (idx >= fullText.length) {
+        setStreamedAnalysis(fullText);
+        clearInterval(timer);
+      } else {
+        setStreamedAnalysis(fullText.slice(0, idx));
+      }
+    }, 18);
+
+    return () => clearInterval(timer);
+  }, [evalResult, showFeedback]);
+
+  const handleToggleConsulVoice = () => {
+    setConsulVoiceEnabled((prev) => {
+      const next = !prev;
+      if (!next && ttsSupported) {
+        window.speechSynthesis.cancel();
+      } else if (next && subStep === 'pregunta' && preguntas[currentIdx]?.pregunta) {
+        utterConsulText(adaptarGeneroTexto(preguntas[currentIdx].pregunta, genero));
+      }
+      return next;
+    });
+  };
 
   const handleMicToggle = () => {
     if (!recognitionRef.current) return;
@@ -221,11 +396,17 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
     if (isRecording && recognitionRef.current) {
       recognitionRef.current.stop();
     }
-    const delPool = POOL_PREGUNTAS.filter(
-      (p) => !preguntas.some((s) => s.id === p.id)
+    const recentIds = getRecentQuestionIds();
+    const currentIds = preguntas.map((s) => s.id);
+    const freshPool = POOL_PREGUNTAS.filter(
+      (p) => !currentIds.includes(p.id) && !recentIds.includes(p.id)
     );
+    const delPool = freshPool.length > 0
+      ? freshPool
+      : POOL_PREGUNTAS.filter((p) => !currentIds.includes(p.id));
     if (delPool.length > 0) {
       const nuevaPregunta = delPool[Math.floor(Math.random() * delPool.length)];
+      saveRecentQuestionIds([...recentIds, nuevaPregunta.id]);
       setPreguntas((prev) => {
         const next = [...prev];
         next[currentIdx] = nuevaPregunta;
@@ -234,14 +415,29 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
       setUserAnswerText('');
       setRecordingError('');
       setIsRecording(false);
+      setIsSubstantiationOpen(false);
+      setEvalResult(null);
+      setFollowUpAnswerText('');
+      setFollowUpResult(null);
     }
   };
 
   const startSimulation = () => {
+    const recentIds = getRecentQuestionIds();
+    const seleccionadas = obtenerPreguntasPersonalizadas(formData, {
+      excludeIds: recentIds
+    });
+    saveRecentQuestionIds([...recentIds, ...seleccionadas.map((q) => q.id)]);
+    setPreguntas(seleccionadas);
     setSubStep('pregunta');
     setCurrentIdx(0);
     setUserAnswerText('');
     setShowFeedback(false);
+    setIsSubstantiationOpen(false);
+    setEvalResult(null);
+    setFollowUpAnswerText('');
+    setFollowUpResult(null);
+    setFinalReport(null);
     setCheckedCriterios([false, false, false]);
     setSimulationHistory([]);
     setFinalScore(0);
@@ -249,7 +445,7 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
 
   const handleAnswerSubmit = (e) => {
     e.preventDefault();
-    if (isRecording) {
+    if (isRecording && recognitionRef.current) {
       recognitionRef.current.stop();
     }
 
@@ -258,21 +454,61 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
     const precalificado = evaluarCriteriosAutomaticamente(q, userAnswerText, analisis.trampasDetectadas);
     setCheckedCriterios(precalificado);
 
+    const evaluacion = evaluarRespuestaConsular({
+      pregunta: q,
+      respuestaUsuario: userAnswerText,
+      formData,
+      perfil: sol?.perfil || '',
+      genero
+    });
+
     setAnalyzing(true);
+    setStreamedAnalysis('');
+    setFollowUpAnswerText('');
+    setFollowUpResult(null);
     setTimeout(() => {
+      setEvalResult(evaluacion);
       setAnalyzing(false);
       setShowFeedback(true);
-    }, 1600);
+      if (evaluacion.repreguntaDinamica && consulVoiceEnabled) {
+        speakConsulText(adaptarGeneroTexto(evaluacion.repreguntaDinamica, genero));
+      }
+    }, 1000);
+  };
+
+  const handleFollowUpSubmit = (e) => {
+    e.preventDefault();
+    if (!followUpAnswerText.trim() || !evalResult?.repreguntaDinamica) return;
+
+    const q = preguntas[currentIdx];
+    setAnalyzingFollowUp(true);
+    setTimeout(() => {
+      const res = evaluarRespuestaConsular({
+        pregunta: { ...q, pregunta: evalResult.repreguntaDinamica },
+        respuestaUsuario: followUpAnswerText,
+        formData,
+        perfil: sol?.perfil || '',
+        genero
+      });
+      setFollowUpResult(res);
+      setAnalyzingFollowUp(false);
+    }, 650);
   };
 
   const handleNextQuestion = () => {
+    if (ttsSupported) {
+      window.speechSynthesis.cancel();
+    }
+
     const q = preguntas[currentIdx];
     const updatedHistory = [
       ...simulationHistory,
       {
-        preguntaId: q.preguntaId,
+        preguntaId: q.id,
         preguntaText: q.pregunta,
+        categoria: q.categoria,
         respuestaUsuario: userAnswerText || '(Sin respuesta escrita)',
+        evaluacion: evalResult || undefined,
         criteriosCumplidos: checkedCriterios.filter(Boolean).length,
         criteriosTotales: q.criterios.length
       }
@@ -283,20 +519,27 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
       setCurrentIdx((prev) => prev + 1);
       setUserAnswerText('');
       setShowFeedback(false);
+      setIsSubstantiationOpen(false);
+      setEvalResult(null);
+      setFollowUpAnswerText('');
+      setFollowUpResult(null);
       setCheckedCriterios([false, false, false]);
     } else {
+      const report = generarReporteFinalConsular({
+        historial: updatedHistory,
+        formData,
+        perfil: sol?.perfil || '',
+        genero
+      });
+      setFinalReport(report);
+      setFinalScore(report.scoreGlobal);
       setSubStep('final');
-      
-      const totalCumplidos = updatedHistory.reduce((sum, item) => sum + item.criteriosCumplidos, 0);
-      const totalCriterios = updatedHistory.reduce((sum, item) => sum + item.criteriosTotales, 0);
-      const puntaje = totalCriterios > 0 ? Math.round((totalCumplidos / totalCriterios) * 100) : 100;
-
-      setFinalScore(puntaje);
 
       if (onSaveSimulationResults) {
         onSaveSimulationResults({
           preguntasRealizadas: updatedHistory,
-          puntajeSeguridad: puntaje,
+          puntajeSeguridad: report.scoreGlobal,
+          reporteConsular: report,
           fechaCompletado: new Date().toISOString()
         });
       }
@@ -508,6 +751,34 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
   };
 
   const isPremiumRecomendado = sol?.perfil === 'Viabilidad Media' || sol?.perfil === 'Alto Riesgo' || (sol && sol.tipoTramite !== 'B1B2');
+  const alertasDetectadas = Array.isArray(sol?.hallazgos) ? sol.hallazgos : [];
+
+  const getBienvenidaBadge = () => {
+    if (!sol || !sol.perfil) return 'Práctica General · Simulador';
+    return `Perfil: ${sol.perfil}`;
+  };
+
+  const renderBienvenidaDesc = () => {
+    if (!sol || !sol.perfil) {
+      return (
+        <>
+          El cónsul no solo evalúa tus papeles; evalúa tu coherencia, seguridad y tono de voz. Practica con <strong>3 preguntas clave de entrevista consular</strong> para ganar confianza frente a la ventanilla.
+        </>
+      );
+    }
+    if (sol.perfil === 'Alto Riesgo' || sol.perfil === 'Viabilidad Media') {
+      return (
+        <>
+          El cónsul no solo evalúa tus papeles; evalúa tu coherencia, seguridad y tono de voz. Según tu diagnóstico (<strong>{sol.perfil}</strong>), preparamos <strong>3 preguntas críticas personalizadas</strong> para mitigar las alertas de tu perfil.
+        </>
+      );
+    }
+    return (
+      <>
+        Tu diagnóstico muestra un perfil de <strong>{sol.perfil}</strong>. Hemos seleccionado <strong>3 preguntas estratégicas</strong> para ayudarte a responder con precisión y evitar errores no forzados en la ventanilla.
+      </>
+    );
+  };
 
   if (subStep === 'bienvenida') {
     return (
@@ -522,17 +793,62 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
           </div>
         </div>
 
-        <span className="sim-badge">Simulador Exclusivo</span>
+        <span className="sim-badge">{getBienvenidaBadge()}</span>
         
         <h1 className="rtitle" style={{ fontSize: '24px', fontWeight: '800', marginBottom: '12px', color: 'var(--g900)' }}>
           Simulador de Entrevista Consular
         </h1>
-        <p className="rdesc" style={{ color: 'var(--g500)', fontSize: '14px', lineHeight: '1.5', margin: '0 auto 24px', maxWidth: '440px' }}>
-          El cónsul no solo evalúa tus papeles; evalúa tu coherencia, seguridad y tono de voz. Hemos preparado <strong>3 preguntas incómodas personalizadas</strong> según las alertas detectadas en tu perfil.
+        <p className="rdesc" style={{ color: 'var(--g500)', fontSize: '14px', lineHeight: '1.5', margin: '0 auto 20px', maxWidth: '440px' }}>
+          {renderBienvenidaDesc()}
         </p>
 
+        {/* Selector accesible de pronombre / género */}
+        <div className="sim-gender-box">
+          <span className="sim-gender-label" id="sim-gender-label">
+            ¿Cómo prefieres que te trate el cónsul?
+          </span>
+          <div className="sim-gender-group" role="radiogroup" aria-labelledby="sim-gender-label">
+            {[
+              { value: 'el', label: 'Él' },
+              { value: 'ella', label: 'Ella' },
+              { value: 'neutro', label: 'Neutro' }
+            ].map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                role="radio"
+                aria-checked={genero === opt.value}
+                className={`sim-gender-btn ${genero === opt.value ? 'sim-gender-btn-active' : ''}`}
+                onClick={() => handleGeneroChange(opt.value)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {alertasDetectadas.length > 0 && (
+          <div style={{
+            backgroundColor: 'var(--naranja-bg)',
+            border: '1px solid var(--naranja-b)',
+            borderRadius: '12px',
+            padding: '12px 14px',
+            marginBottom: '20px',
+            textAlign: 'left'
+          }}>
+            <div style={{ fontSize: '12px', fontWeight: '800', color: 'var(--naranja)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px' }}>
+              Alertas detectadas en tu diagnóstico ({alertasDetectadas.length})
+            </div>
+            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13px', color: 'var(--g700)', lineHeight: '1.45' }}>
+              {alertasDetectadas.slice(0, 3).map((alerta, idx) => (
+                <li key={idx}>{alerta}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="sim-features-box">
-          <h3 className="sim-features-title">¿Cómo funciona el simulador?</h3>
+          <h2 className="sim-features-title">¿Cómo funciona el simulador?</h2>
           <ul className="sim-features-list">
             <li className="sim-feature-item">
               <div className="sim-feature-icon">✓</div>
@@ -590,11 +906,20 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
             Pregunta {currentIdx + 1} de {preguntas.length}
           </span>
           <span className="rpill" style={{ background: 'rgba(37, 99, 235, 0.08)', color: 'var(--blue)', border: '1px solid rgba(37, 99, 235, 0.15)', padding: '4px 12px', fontSize: '11px', fontWeight: '700' }}>
-            Simulador Activo
+            {sol?.perfil ? `Perfil: ${sol.perfil}` : 'Práctica General'}
           </span>
         </div>
 
-        <div className="ptrack" style={{ height: '6px', borderRadius: '3px', overflow: 'hidden', marginBottom: '24px', backgroundColor: 'var(--g100)' }} role="progressbar" aria-valuenow={currentIdx + 1} aria-valuemin="1" aria-valuemax={preguntas.length}>
+        <div
+          className="ptrack"
+          style={{ height: '6px', borderRadius: '3px', overflow: 'hidden', marginBottom: '24px', backgroundColor: 'var(--g100)' }}
+          role="progressbar"
+          aria-label="Progreso de la simulación"
+          aria-valuenow={currentIdx + 1}
+          aria-valuemin="1"
+          aria-valuemax={preguntas.length}
+          aria-valuetext={`Pregunta ${currentIdx + 1} de ${preguntas.length}`}
+        >
           <div 
             className="pfill" 
             style={{ 
@@ -607,16 +932,30 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
           />
         </div>
 
-        <h1 className="rtitle" style={{ display: 'none' }}>Simulador de Entrevista - Pregunta {currentIdx + 1}</h1>
+        <h1 className="sr-only">Simulador de Entrevista Consular - Pregunta {currentIdx + 1}</h1>
 
         {/* Cabina del Cónsul */}
         <div className="sim-consul-box" style={{ marginBottom: '20px' }}>
-          <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
-            <div className="sim-consul-avatar">🇺🇸</div>
-            <div style={{ textAlign: 'left' }}>
-              <div className="sim-consul-title">Oficial Consular</div>
-              <p className="sim-consul-question">"{q.pregunta}"</p>
+          <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
+              <div className="sim-consul-avatar">🇺🇸</div>
+              <div style={{ textAlign: 'left' }}>
+                <div className="sim-consul-title">Oficial Consular</div>
+                <p className="sim-consul-question">"{adaptarGeneroTexto(q.pregunta, genero)}"</p>
+              </div>
             </div>
+            {ttsSupported && (
+              <button
+                type="button"
+                className="sim-voice-toggle"
+                aria-pressed={consulVoiceEnabled}
+                onClick={handleToggleConsulVoice}
+                title={consulVoiceEnabled ? 'Desactivar voz del cónsul' : 'Activar voz del cónsul'}
+              >
+                <span aria-hidden="true">{consulVoiceEnabled ? '🔊' : '🔇'}</span>
+                <span>Voz del Cónsul</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -673,7 +1012,6 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
                     border: '1.5px solid var(--g200)',
                     fontFamily: 'inherit',
                     fontSize: '14px',
-                    outline: 'none',
                     resize: 'vertical',
                     backgroundColor: '#fff',
                     color: 'var(--g900)',
@@ -683,12 +1021,12 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
                   className="user-textarea"
                 />
 
-                {recognitionRef.current && (
+                {speechSupported && (
                   <button
                     type="button"
                     onClick={handleMicToggle}
                     aria-label={isRecording ? "Detener dictado por voz" : "Dictar respuesta por voz"}
-                    className={isRecording ? 'sim-mic-btn-active' : ''}
+                    className={`sim-mic-btn ${isRecording ? 'sim-mic-btn-active' : ''}`}
                     style={{
                       position: 'absolute',
                       right: '12px',
@@ -768,14 +1106,14 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
 
         {/* Loader de Análisis del Cónsul */}
         {analyzing && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '48px 20px', gap: '18px' }} aria-live="assertive" role="status">
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '48px 20px', gap: '18px' }} aria-live="polite" role="status">
             <div className="sim-dots">
               <div className="sim-dot"></div>
               <div className="sim-dot"></div>
               <div className="sim-dot"></div>
             </div>
             <p style={{ fontSize: '14px', fontWeight: '700', color: 'var(--g500)', maxWidth: '280px', lineHeight: '1.4' }}>
-              Cónsul digitando en el sistema y evaluando coherencia...
+              El oficial consular está analizando tu respuesta...
             </p>
           </div>
         )}
@@ -791,91 +1129,222 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
                 className="sim-user-answer-text"
                 dangerouslySetInnerHTML={{ __html: analisis.html || '(Sin respuesta escrita)' }}
               />
-              
-              {/* Análisis detallado de la respuesta en la sección de notas */}
-              <div style={{ marginTop: '14px', borderTop: '1px solid var(--g200)', paddingTop: '10px' }}>
-                <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--g500)', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
-                  Análisis Técnico de tu Respuesta
-                </span>
-                <p style={{ fontSize: '13px', lineHeight: '1.45', color: 'var(--g700)', margin: 0 }}>
-                  {(() => {
-                    const palabras = userAnswerText.trim().split(/\s+/).filter(Boolean);
-                    const totalPalabras = palabras.length;
-                    
-                    if (totalPalabras === 0) {
-                      return "No ingresaste una respuesta escrita para ser analizada.";
-                    }
-                    
-                    let analisisTxt = "";
-                    
-                    if (totalPalabras < 4) {
-                      analisisTxt += "Tu respuesta es excesivamente corta. Aunque evita dar explicaciones innecesarias, en la ventanilla real puede interpretarse como una actitud evasiva, cortante o insegura. Intenta estructurar una oración simple completa. ";
-                    } else if (totalPalabras > 24) {
-                      analisisTxt += "Tu respuesta es demasiado extensa. Alargar tu discurso frente al oficial consular multiplica los riesgos de contradicción y aumenta la probabilidad de mencionar datos innecesarios (palabras trampa) que abran cuestionamientos adicionales. Simplifica tu estructura. ";
-                    } else {
-                      analisisTxt += "La longitud de tu respuesta es excelente. Es precisa, fácil de entender y no suministra detalles que el oficial no haya solicitado directamente. ";
-                    }
-                    
-                    if (analisis.trampasDetectadas.length > 0) {
-                      analisisTxt += `Cuidado: detectamos el término de riesgo "${analisis.trampasDetectadas[0]}". Mencionar a terceros informales, deudas o términos que denoten intención laboral despierta alarmas de arraigo débil en tu país de origen. Revisa la recomendación de abajo.`;
-                    } else {
-                      analisisTxt += "Felicitaciones: no utilizaste términos trampa obvios en tu redacción. La terminología es limpia y apta para tu postulación.";
-                    }
-                    
-                    return analisisTxt;
-                  })()}
-                </p>
-              </div>
             </div>
 
-            {/* Contraste Estratégico (Semáforo Rediseñado) */}
+            {/* Telemetría 4-Ejes y Diagnóstico en Vivo */}
+            {evalResult && (
+              <div className="sim-telemetry-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                  <h2 style={{ fontSize: '12.5px', fontWeight: '800', color: 'var(--g700)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: 0 }}>
+                    🎯 Evaluación Consular en Vivo
+                  </h2>
+                  <span className={`sim-verdict-pill sim-verdict-${evalResult.veredicto.toLowerCase()}`}>
+                    {evalResult.veredicto.replace('_', ' ')} · {evalResult.scoreTotal}/100
+                  </span>
+                </div>
+
+                <div className="sim-axes-grid">
+                  {[
+                    { label: 'Claridad', value: evalResult.desglose.claridad },
+                    { label: 'Coherencia', value: evalResult.desglose.coherencia },
+                    { label: 'Arraigo', value: evalResult.desglose.arraigo },
+                    { label: 'Control Riesgo', value: evalResult.desglose.controlRiesgo },
+                  ].map((axis) => (
+                    <div key={axis.label} className="sim-axis-item">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', fontWeight: '700', color: 'var(--g700)', marginBottom: '4px' }}>
+                        <span>{axis.label}</span>
+                        <span>{axis.value}%</span>
+                      </div>
+                      <div className="sim-axis-track">
+                        <div className="sim-axis-fill" style={{ width: `${axis.value}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="sim-stream-text" aria-live="polite">
+                  {streamedAnalysis}
+                </p>
+
+                {(evalResult.banderasRojas.length > 0 || evalResult.contradicciones.length > 0) && (
+                  <div style={{ marginTop: '10px', padding: '10px 12px', borderRadius: '10px', backgroundColor: 'var(--rojo-bg)', border: '1px solid var(--rojo-b)', fontSize: '12.5px', color: 'var(--rojo)', textAlign: 'left' }}>
+                    <strong>Alertas 214(b) detectadas:</strong> {[...evalResult.banderasRojas, ...evalResult.contradicciones].join(' · ')}
+                  </div>
+                )}
+
+                {evalResult.fortalezasDetectadas.length > 0 && (
+                  <div style={{ marginTop: '8px', padding: '10px 12px', borderRadius: '10px', backgroundColor: 'var(--verde-bg)', border: '1px solid var(--verde-b)', fontSize: '12.5px', color: 'var(--verde)', textAlign: 'left' }}>
+                    <strong>Fortalezas:</strong> {evalResult.fortalezasDetectadas.join(' · ')}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Repregunta Dinámica del Cónsul */}
+            {evalResult?.repreguntaDinamica && (
+              <div className="sim-consul-box" style={{ textAlign: 'left' }}>
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', marginBottom: '12px' }}>
+                  <div className="sim-consul-avatar" aria-hidden="true">🇺🇸</div>
+                  <div>
+                    <div className="sim-consul-title">Repregunta del Oficial Consular</div>
+                    <p className="sim-consul-question" style={{ fontSize: '14.5px', marginTop: '4px' }}>
+                      "{adaptarGeneroTexto(evalResult.repreguntaDinamica, genero)}"
+                    </p>
+                  </div>
+                </div>
+
+                {!followUpResult ? (
+                  <form onSubmit={handleFollowUpSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <label htmlFor="sim-followup-input" className="sr-only">
+                      Responde a la repregunta del oficial consular
+                    </label>
+                    <input
+                      id="sim-followup-input"
+                      type="text"
+                      className="sim-followup-input"
+                      value={followUpAnswerText}
+                      onChange={(e) => setFollowUpAnswerText(e.target.value)}
+                      placeholder="Aclara este punto con una frase breve y directa..."
+                    />
+                    <button
+                      type="submit"
+                      className="sim-followup-btn"
+                      disabled={analyzingFollowUp || !followUpAnswerText.trim()}
+                    >
+                      {analyzingFollowUp ? 'Evaluando aclaración...' : 'Responder repregunta del cónsul'}
+                    </button>
+                  </form>
+                ) : (
+                  <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)', borderRadius: '10px', padding: '12px', fontSize: '13px', lineHeight: '1.45', color: '#ffffff' }}>
+                    <div style={{ fontWeight: '800', marginBottom: '4px' }}>
+                      Reacción a tu aclaración: {followUpResult.veredicto.replace('_', ' ')} ({followUpResult.scoreTotal}/100)
+                    </div>
+                    <div>{followUpResult.analisisPersonalizado}</div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Acordeón accesible para Análisis Técnico y Contraste Estratégico */}
             <div>
-              <h2 className="hdr2" style={{ marginBottom: '10px', textAlign: 'left', fontSize: '12.5px', fontWeight: '800', color: 'var(--g700)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                ⚖️ Contraste Estratégico de Respuestas
-              </h2>
-              
-              <div className="sim-contrast-grid">
-                
-                {/* Rojo */}
-                <div className="sim-contrast-card sim-contrast-card-red">
-                  <div>
-                    <div className="sim-contrast-header">
-                      <div className="sim-contrast-icon sim-contrast-icon-red">✕</div>
-                      <span className="sim-contrast-title sim-contrast-title-red">Qué evitar decir</span>
-                    </div>
-                    <p className="sim-contrast-text sim-contrast-text-red">
-                      "{q.rojo}"
-                    </p>
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'var(--rojo)', fontWeight: '700', marginTop: '12px', borderTop: '1px solid var(--rojo-b)', paddingTop: '6px' }}>
-                    🚩 Genera dudas de intención turística.
-                  </div>
+              <button
+                type="button"
+                className="sim-accordion-btn"
+                aria-expanded={isSubstantiationOpen}
+                aria-controls="sim-substantiation-panel"
+                onClick={() => setIsSubstantiationOpen((prev) => !prev)}
+              >
+                <span>⚖️ Cómo sustentar tu respuesta ante el cónsul (Análisis y Semáforo)</span>
+                <svg
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  style={{
+                    flexShrink: 0,
+                    transform: isSubstantiationOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                    transition: 'transform 0.2s ease'
+                  }}
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+
+              <div
+                id="sim-substantiation-panel"
+                hidden={!isSubstantiationOpen}
+                style={{ marginTop: '14px', display: isSubstantiationOpen ? 'flex' : 'none', flexDirection: 'column', gap: '16px' }}
+              >
+                {/* Análisis detallado de la respuesta */}
+                <div style={{ backgroundColor: 'var(--g50)', border: '1px solid var(--g200)', borderRadius: '12px', padding: '14px', textAlign: 'left' }}>
+                  <h2 style={{ fontSize: '11.5px', fontWeight: '800', color: 'var(--g600)', textTransform: 'uppercase', margin: '0 0 6px' }}>
+                    Análisis Técnico de tu Respuesta
+                  </h2>
+                  <p style={{ fontSize: '13px', lineHeight: '1.45', color: 'var(--g700)', margin: 0 }}>
+                    {(() => {
+                      const palabras = userAnswerText.trim().split(/\s+/).filter(Boolean);
+                      const totalPalabras = palabras.length;
+                      
+                      if (totalPalabras === 0) {
+                        return "No ingresaste una respuesta escrita para ser analizada.";
+                      }
+                      
+                      let analisisTxt = "";
+                      
+                      if (totalPalabras < 4) {
+                        analisisTxt += "Tu respuesta es excesivamente corta. Aunque evita dar explicaciones innecesarias, en la ventanilla real puede interpretarse como una actitud evasiva, cortante o insegura. Intenta estructurar una oración simple completa. ";
+                      } else if (totalPalabras > 24) {
+                        analisisTxt += "Tu respuesta es demasiado extensa. Alargar tu discurso frente al oficial consular multiplica los riesgos de contradicción y aumenta la probabilidad de mencionar datos innecesarios (palabras trampa) que abran cuestionamientos adicionales. Simplifica tu estructura. ";
+                      } else {
+                        analisisTxt += "La longitud de tu respuesta es excelente. Es precisa, fácil de entender y no suministra detalles que el oficial no haya solicitado directamente. ";
+                      }
+                      
+                      if (analisis.trampasDetectadas.length > 0) {
+                        analisisTxt += `Cuidado: detectamos el término de riesgo "${analisis.trampasDetectadas[0]}". Mencionar a terceros informales, deudas o términos que denoten intención laboral despierta alarmas de arraigo débil en tu país de origen. Revisa la recomendación de abajo.`;
+                      } else {
+                        analisisTxt += "Felicitaciones: no utilizaste términos trampa obvios en tu redacción. La terminología es limpia y apta para tu postulación.";
+                      }
+                      
+                      return analisisTxt;
+                    })()}
+                  </p>
                 </div>
 
-                {/* Verde */}
-                <div className="sim-contrast-card sim-contrast-card-green">
-                  <div>
-                    <div className="sim-contrast-header">
-                      <div className="sim-contrast-icon sim-contrast-icon-green">✓</div>
-                      <span className="sim-contrast-title sim-contrast-title-green">Respuesta Estratégica</span>
+                {/* Contraste Estratégico (Semáforo Rediseñado) */}
+                <div>
+                  <h2 className="hdr2" style={{ marginBottom: '10px', textAlign: 'left', fontSize: '12.5px', fontWeight: '800', color: 'var(--g700)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    ⚖️ Contraste Estratégico de Respuestas
+                  </h2>
+                  
+                  <div className="sim-contrast-grid">
+                    
+                    {/* Rojo */}
+                    <div className="sim-contrast-card sim-contrast-card-red">
+                      <div>
+                        <div className="sim-contrast-header">
+                          <div className="sim-contrast-icon sim-contrast-icon-red">✕</div>
+                          <span className="sim-contrast-title sim-contrast-title-red">Qué evitar decir</span>
+                        </div>
+                        <p className="sim-contrast-text sim-contrast-text-red">
+                          "{adaptarGeneroTexto(q.rojo, genero)}"
+                        </p>
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--rojo)', fontWeight: '700', marginTop: '12px', borderTop: '1px solid var(--rojo-b)', paddingTop: '6px' }}>
+                        🚩 Genera dudas de intención turística.
+                      </div>
                     </div>
-                    <p className="sim-contrast-text sim-contrast-text-green">
-                      "{q.verde}"
-                    </p>
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'var(--verde)', fontWeight: '700', marginTop: '12px', borderTop: '1px solid var(--verde-b)', paddingTop: '6px' }}>
-                    💎 Estructura aprobada por asesores.
+
+                    {/* Verde */}
+                    <div className="sim-contrast-card sim-contrast-card-green">
+                      <div>
+                        <div className="sim-contrast-header">
+                          <div className="sim-contrast-icon sim-contrast-icon-green">✓</div>
+                          <span className="sim-contrast-title sim-contrast-title-green">Respuesta Estratégica</span>
+                        </div>
+                        <p className="sim-contrast-text sim-contrast-text-green">
+                          "{adaptarGeneroTexto(q.verde, genero)}"
+                        </p>
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--verde)', fontWeight: '700', marginTop: '12px', borderTop: '1px solid var(--verde-b)', paddingTop: '6px' }}>
+                        💎 Estructura aprobada por asesores.
+                      </div>
+                    </div>
+
                   </div>
                 </div>
-
               </div>
             </div>
 
             {/* Criterios de Autoevaluación */}
             <div className="sim-eval-card">
-              <h3 style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--g700)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '12px', borderBottom: '1.5px solid var(--g100)', paddingBottom: '8px' }}>
+              <h2 style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--g700)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '12px', borderBottom: '1.5px solid var(--g100)', paddingBottom: '8px' }}>
                 📋 Autoevaluación: ¿Cómo te fue?
-              </h3>
+              </h2>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {q.criterios.map((criterio, idx) => (
@@ -886,7 +1355,7 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
                       onChange={() => toggleCriterio(idx)}
                       className="sim-eval-checkbox"
                     />
-                    <span>{criterio}</span>
+                    <span>{adaptarGeneroTexto(criterio, genero)}</span>
                   </label>
                 ))}
               </div>
@@ -936,7 +1405,16 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
           }}>
             {finalScore}%
           </div>
-          <div className="ptrack" style={{ height: '8px', borderRadius: '4px', overflow: 'hidden', width: '80%', maxWidth: '280px', marginTop: '8px', backgroundColor: 'var(--g100)' }} role="progressbar" aria-valuenow={finalScore} aria-valuemin="0" aria-valuemax="100">
+          <div
+            className="ptrack"
+            style={{ height: '8px', borderRadius: '4px', overflow: 'hidden', width: '80%', maxWidth: '280px', marginTop: '8px', backgroundColor: 'var(--g100)' }}
+            role="progressbar"
+            aria-label="Índice de Seguridad Consular"
+            aria-valuenow={finalScore}
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuetext={`${finalScore} por ciento`}
+          >
             <div 
               className="pfill" 
               style={{ 
@@ -948,23 +1426,75 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
               }}
             />
           </div>
+          {finalReport && (
+            <span className={`sim-verdict-pill sim-verdict-${finalReport.veredictoGeneral.toLowerCase()}`} style={{ marginTop: '8px' }}>
+              Veredicto 214(b): {finalReport.veredictoGeneral.replace(/_/g, ' ')}
+            </span>
+          )}
         </div>
+
+        {/* Reporte Consular 4-Ejes + Fortalezas / Vulnerabilidades */}
+        {finalReport && (
+          <div className="sim-telemetry-card" style={{ marginBottom: '20px' }}>
+            <h2 style={{ fontSize: '13px', fontWeight: '800', color: 'var(--g700)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 10px', textAlign: 'left' }}>
+              📊 Desglose Promedio Consular
+            </h2>
+            <p style={{ fontSize: '13px', color: 'var(--g600)', lineHeight: '1.5', textAlign: 'left', margin: '0 0 14px' }}>
+              {finalReport.resumenEjecutivo}
+            </p>
+            <div className="sim-axes-grid">
+              {[
+                { label: 'Claridad', value: finalReport.desglosePromedio.claridad },
+                { label: 'Coherencia', value: finalReport.desglosePromedio.coherencia },
+                { label: 'Arraigo', value: finalReport.desglosePromedio.arraigo },
+                { label: 'Control Riesgo', value: finalReport.desglosePromedio.controlRiesgo },
+              ].map((axis) => (
+                <div key={axis.label} className="sim-axis-item">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', fontWeight: '700', color: 'var(--g700)', marginBottom: '4px' }}>
+                    <span>{axis.label}</span>
+                    <span>{axis.value}%</span>
+                  </div>
+                  <div className="sim-axis-track">
+                    <div className="sim-axis-fill" style={{ width: `${axis.value}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {finalReport.fortalezas.length > 0 && (
+              <div style={{ marginTop: '12px', textAlign: 'left' }}>
+                <h3 style={{ fontSize: '12px', fontWeight: '800', color: 'var(--verde)', margin: '0 0 4px' }}>✓ Fortalezas detectadas</h3>
+                <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12.5px', color: 'var(--g700)', lineHeight: '1.45' }}>
+                  {finalReport.fortalezas.map((f, i) => <li key={i}>{f}</li>)}
+                </ul>
+              </div>
+            )}
+
+            {finalReport.vulnerabilidades214b.length > 0 && (
+              <div style={{ marginTop: '12px', textAlign: 'left' }}>
+                <h3 style={{ fontSize: '12px', fontWeight: '800', color: 'var(--rojo)', margin: '0 0 4px' }}>⚠ Vulnerabilidades 214(b)</h3>
+                <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12.5px', color: 'var(--g700)', lineHeight: '1.45' }}>
+                  {finalReport.vulnerabilidades214b.map((v, i) => <li key={i}>{v}</li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Diagnóstico persuasivo */}
         {isPremiumRecomendado ? (
           <div style={{
             backgroundColor: 'var(--naranja-bg)',
             border: '1.5px solid var(--naranja-b)',
-            borderColor: 'var(--naranja-b)',
             borderRadius: '16px',
             padding: '18px',
             marginBottom: '28px',
             color: 'var(--g900)',
             textAlign: 'left'
           }}>
-            <h3 style={{ color: 'var(--naranja)', fontWeight: '800', fontSize: '14.5px', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <h2 style={{ color: 'var(--naranja)', fontWeight: '800', fontSize: '14.5px', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span>⚠️</span> Alertas críticas sin mitigar
-            </h3>
+            </h2>
             <p style={{ fontSize: '13.5px', lineHeight: '1.5', color: 'var(--g700)', margin: 0 }}>
               Has practicado con el simulador, pero el cónsul real profundizará en tus debilidades. Si tu comunicación no verbal y coherencia con el Formulario DS-160 fallan, la visa puede ser negada.
             </p>
@@ -979,9 +1509,9 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
             color: 'var(--g900)',
             textAlign: 'left'
           }}>
-            <h3 style={{ color: 'var(--verde)', fontWeight: '800', fontSize: '14.5px', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <h2 style={{ color: 'var(--verde)', fontWeight: '800', fontSize: '14.5px', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span>👍</span> Perfil con fuerte probabilidad
-            </h3>
+            </h2>
             <p style={{ fontSize: '13.5px', lineHeight: '1.5', color: 'var(--g700)', margin: 0 }}>
               ¡Tu perfil es fuerte! Sin embargo, un error menor o titubeo en la ventanilla puede arruinar tu expediente. No dejes tu proceso al azar.
             </p>
@@ -990,6 +1520,33 @@ export default function SimulatorScreen({ sol: propSol, onOpenPlanModal, onBack:
 
         {/* CTAs Finales */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '16px' }}>
+          
+          {/* CTA Plan Premium Videollamada */}
+          {onOpenPlanModal && (
+            <button
+              type="button"
+              className="sim-btn-primary"
+              onClick={() => onOpenPlanModal('PLAN_PREMIUM')}
+              style={{
+                width: '100%',
+                padding: '16px',
+                borderRadius: '12px',
+                fontSize: '14.5px',
+                fontWeight: '800',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '10px',
+                background: 'linear-gradient(135deg, var(--purple) 0%, var(--blue) 100%)'
+              }}
+            >
+              <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="23 7 16 12 23 17 23 7" />
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+              </svg>
+              <span>Agendar Videollamada de Preparación (Plan Premium)</span>
+            </button>
+          )}
           
           {/* Botón de Diagnóstico de Viabilidad */}
           <button 
